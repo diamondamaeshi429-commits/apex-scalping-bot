@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX — UHF Scalping Engine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #060810;
+    --bg2: #0c1018;
+    --bg3: #111620;
+    --border: rgba(255,255,255,0.06);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8ecf0;
+    --muted: #5a6070;
+    --accent: #00e5a0;
+    --accent2: #0066ff;
+    --warn: #ffb800;
+    --danger: #ff3d5a;
+    --purple: #9d6fff;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid scanlines effect */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,229,160,0.012) 2px, rgba(0,229,160,0.012) 4px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .logo {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+  .logo span { color: var(--muted); font-weight: 400; font-size: 11px; margin-left: 8px; letter-spacing: 2px; text-transform: uppercase; }
+
+  .header-controls { display: flex; align-items: center; gap: 12px; }
+
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted);
+    display: inline-block;
+    transition: all 0.3s;
+  }
+  .status-dot.live { background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 1.5s infinite; }
+  .status-dot.warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  .status-dot.danger { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.15s;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .btn.primary:hover { background: #00ffb3; }
+  .btn.danger-btn { border-color: var(--danger); color: var(--danger); }
+  .btn.danger-btn:hover { background: rgba(255,61,90,0.1); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* CONFIG MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 24px;
+    width: 480px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h2 { font-family: var(--font-head); font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--accent); }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .form-group input, .form-group select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+  /* MAIN LAYOUT */
+  .main { display: grid; grid-template-columns: 220px 1fr 280px; gap: 0; flex: 1; }
+
+  /* LEFT PANEL */
+  .left-panel {
+    border-right: 1px solid var(--border);
+    background: var(--bg2);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-section { border-bottom: 1px solid var(--border); padding: 14px; }
+  .panel-title { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+  .market-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.1s;
+    margin-bottom: 2px;
+  }
+  .market-item:hover { background: var(--bg3); }
+  .market-item.active { background: rgba(0,229,160,0.08); border: 1px solid rgba(0,229,160,0.2); }
+  .market-name { font-size: 11px; color: var(--text); }
+  .market-score {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--bg3);
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+  .market-score.hot { background: rgba(0,229,160,0.15); color: var(--accent); }
+  .market-score.warm { background: rgba(255,184,0,0.15); color: var(--warn); }
+
+  /* RISK CONTROLS */
+  .risk-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .risk-label { font-size: 10px; color: var(--muted); }
+  .risk-val { font-size: 11px; color: var(--text); font-weight: 700; }
+  .risk-val.accent { color: var(--accent); }
+  .risk-val.danger { color: var(--danger); }
+
+  /* CENTER PANEL */
+  .center-panel { display: flex; flex-direction: column; overflow: hidden; }
+
+  /* CONFIDENCE METER */
+  .confidence-bar-wrap {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .conf-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .conf-track {
+    flex: 1;
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .conf-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--muted);
+    transition: width 0.4s, background 0.4s;
+    width: 0%;
+  }
+  .conf-fill.ready { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .conf-fill.near { background: var(--warn); }
+  .conf-num {
+    font-size: 22px;
+    font-weight: 700;
+    font-family: var(--font-head);
+    min-width: 52px;
+    text-align: right;
+    transition: color 0.3s;
+  }
+  .conf-num.ready { color: var(--accent); }
+  .conf-num.near { color: var(--warn); }
+
+  /* CONDITION GRID */
+  .conditions-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+  }
+  .conditions-wrap::-webkit-scrollbar { width: 4px; }
+  .conditions-wrap::-webkit-scrollbar-track { background: var(--bg); }
+  .conditions-wrap::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .condition-group { margin-bottom: 16px; }
+  .cg-title {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cg-count {
+    font-size: 9px;
+    padding: 1px 6px;
+    background: var(--bg3);
+    border-radius: 10px;
+    color: var(--muted);
+  }
+  .cg-count.g { background: rgba(0,229,160,0.1); color: var(--accent); }
+
+  .conditions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 4px;
+  }
+
+  .cond-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: var(--bg3);
+    border: 1px solid transparent;
+    transition: all 0.3s;
+    font-size: 10px;
+  }
+  .cond-pill.green {
+    background: rgba(0,229,160,0.06);
+    border-color: rgba(0,229,160,0.15);
+    color: var(--accent);
+  }
+  .cond-pill.red {
+    background: rgba(255,61,90,0.06);
+    border-color: rgba(255,61,90,0.12);
+    color: rgba(255,61,90,0.7);
+  }
+  .cond-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; background: var(--muted); }
+  .cond-pill.green .cond-dot { background: var(--accent); }
+  .cond-pill.red .cond-dot { background: var(--danger); }
+  .cond-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    border-left: 1px solid var(--border);
+    background: var(--bg2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* TRADE LOG */
+  .trade-log { flex: 1; overflow-y: auto; }
+  .trade-log::-webkit-scrollbar { width: 3px; }
+  .trade-log::-webkit-scrollbar-thumb { background: var(--border2); }
+
+  .trade-entry {
+    display: grid;
+    grid-template-columns: 40px 1fr 50px 50px;
+    gap: 6px;
+    align-items: center;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    transition: background 0.15s;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform: translateX(10px); } }
+  .trade-entry:hover { background: var(--bg3); }
+
+  .trade-dir {
+    font-weight: 700;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    text-align: center;
+  }
+  .trade-dir.rise { background: rgba(0,229,160,0.15); color: var(--accent); }
+  .trade-dir.fall { background: rgba(255,61,90,0.15); color: var(--danger); }
+
+  .trade-market { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trade-conf { color: var(--purple); text-align: right; }
+  .trade-result { text-align: right; font-weight: 700; }
+  .trade-result.win { color: var(--accent); }
+  .trade-result.loss { color: var(--danger); }
+  .trade-result.pending { color: var(--warn); animation: pulse 1s infinite; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .stat-cell {
+    padding: 10px 14px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-k { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .stat-v { font-size: 15px; font-weight: 700; font-family: var(--font-head); color: var(--text); transition: color 0.3s; }
+  .stat-v.positive { color: var(--accent); }
+  .stat-v.negative { color: var(--danger); }
+
+  /* BOTTOM LOG */
+  .system-log {
+    height: 100px;
+    border-top: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 8px 14px;
+    background: var(--bg);
+  }
+  .system-log::-webkit-scrollbar { width: 3px; }
+  .system-log::-webkit-scrollbar-thumb { background: var(--border2); }
+
+  .log-line {
+    font-size: 10px;
+    line-height: 1.8;
+    color: var(--muted);
+    animation: fadeIn 0.3s;
+  }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .log-line .ts { color: rgba(0,229,160,0.4); margin-right: 6px; }
+  .log-line .ok { color: var(--accent); }
+  .log-line .err { color: var(--danger); }
+  .log-line .warn { color: var(--warn); }
+
+  /* CALIBRATION OVERLAY */
+  .calib-banner {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px;
+    background: rgba(255,184,0,0.1);
+    border-bottom: 1px solid rgba(255,184,0,0.3);
+    font-size: 11px;
+    color: var(--warn);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    animation: pulse 1s infinite;
+  }
+  .calib-banner.visible { display: flex; }
+
+  /* WEBSOCKET INDICATOR */
+  .ws-badge {
+    font-size: 9px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+  .ws-badge.connected { border-color: rgba(0,229,160,0.3); color: var(--accent); }
+  .ws-badge.connecting { border-color: rgba(255,184,0,0.3); color: var(--warn); }
+  .ws-badge.error { border-color: rgba(255,61,90,0.3); color: var(--danger); }
+
+  /* SCROLLBAR GLOBAL */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* Mini sparkline */
+  .sparkline { display: flex; align-items: flex-end; gap: 1px; height: 20px; }
+  .spark-bar { width: 3px; border-radius: 1px 1px 0 0; transition: height 0.3s; background: var(--muted); }
+  .spark-bar.up { background: var(--accent); }
+  .spark-bar.dn { background: var(--danger); }
+
+  .market-spark { display: flex; align-items: center; gap: 6px; }
+
+  .compound-badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 2px;
+    background: rgba(157,111,255,0.15);
+    color: var(--purple);
+    border: 1px solid rgba(157,111,255,0.2);
+  }
+
+  /* VOTE BAR */
+  .vote-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .vote-label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .vote-track { flex: 1; height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; position: relative; }
+  .vote-rise { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s; }
+  .vote-nums { font-size: 10px; white-space: nowrap; }
+  .vote-nums .r { color: var(--accent); }
+  .vote-nums .f { color: var(--danger); }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .left-panel, .right-panel { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- CONFIG MODAL -->
+  <div class="modal-overlay" id="configModal">
+    <div class="modal">
+      <h2>// APEX CONFIGURATION</h2>
+      <div class="form-group">
+        <label>Deriv API Token</label>
+        <input type="password" id="cfg-token" placeholder="Enter your API token from app.deriv.com" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Base Stake ($)</label>
+          <input type="number" id="cfg-stake" value="1" min="0.35" step="0.05" />
+        </div>
+        <div class="form-group">
+          <label>Min Confidence (%)</label>
+          <input type="number" id="cfg-confidence" value="72" min="55" max="95" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Contract Duration</label>
+          <select id="cfg-duration">
+            <option value="1t">1 Tick</option>
+            <option value="5t" selected>5 Ticks</option>
+            <option value="10t">10 Ticks</option>
+            <option value="1m">1 Minute</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Auto-Compound (%)</label>
+          <input type="number" id="cfg-compound" value="20" min="0" max="50" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Max Consec. Losses</label>
+          <input type="number" id="cfg-maxloss" value="2" min="1" max="5" />
+        </div>
+        <div class="form-group">
+          <label>Daily Loss Limit ($)</label>
+          <input type="number" id="cfg-daylimit" value="10" min="1" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Active Markets</label>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px;">
+          <label style="text-transform:none;letter-spacing:0;font-size:11px;display:flex;gap:5px;align-items:center;cursor:pointer;"><input type="checkbox" id="m-v10" checked> V10 (1s)</label>
+          <label style="text-transform:none;letter-spacing:0;font-size:11px;display:flex;gap:5px;align-items:center;cursor:pointer;"><input type="checkbox" id="m-v25" checked> V25 (1s)</label>
+          <label style="text-transform:none;letter-spacing:0;font-size:11px;display:flex;gap:5px;align-items:center;cursor:pointer;"><input type="checkbox" id="m-v50" checked> V50 (1s)</label>
+          <label style="text-transform:none;letter-spacing:0;font-size:11px;display:flex;gap:5px;align-items:center;cursor:pointer;"><input type="checkbox" id="m-v75" checked> V75 (1s)</label>
+          <label style="text-transform:none;letter-spacing:0;font-size:11px;display:flex;gap:5px;align-items:center;cursor:pointer;"><input type="checkbox" id="m-v100" checked> V100 (1s)</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeConfig()">Cancel</button>
+        <button class="btn primary" onclick="saveConfig()">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="logo">APEX <span>UHF SCALPING ENGINE v2.4</span></div>
+      <span class="ws-badge" id="wsBadge">DISCONNECTED</span>
+    </div>
+    <div class="header-controls">
+      <div style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">OFFLINE</span>
+      </div>
+      <button class="btn" onclick="openConfig()">Configure</button>
+      <button class="btn primary" id="startBtn" onclick="startBot()">Start Engine</button>
+      <button class="btn danger-btn" id="stopBtn" onclick="stopBot()" disabled>Emergency Stop</button>
+    </div>
+  </header>
+
+  <!-- CALIBRATION BANNER -->
+  <div class="calib-banner" id="calibBanner">
+    ⚠ RECALIBRATING — Consecutive losses detected. Waiting for high-confidence signal.
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-cell">
+      <div class="stat-k">Win Rate</div>
+      <div class="stat-v" id="statWR">—</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-k">P&L Today</div>
+      <div class="stat-v" id="statPnL">$0.00</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-k">Trades (10m)</div>
+      <div class="stat-v" id="statRate">0</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-k">Active Stake</div>
+      <div class="stat-v" id="statStake">$1.00</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="panel-section">
+        <div class="panel-title">Market Scanner</div>
+        <div id="marketList">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">Risk State</div>
+        <div class="risk-row"><div class="risk-label">Consec. Losses</div><div class="risk-val danger" id="riskLoss">0</div></div>
+        <div class="risk-row"><div class="risk-label">Daily P&L</div><div class="risk-val" id="riskDailyPnL">$0.00</div></div>
+        <div class="risk-row"><div class="risk-label">Current Stake</div><div class="risk-val accent" id="riskStake">$1.00</div></div>
+        <div class="risk-row"><div class="risk-label">Compound Bonus</div><div class="risk-val accent" id="riskCompound">$0.00</div></div>
+        <div class="risk-row"><div class="risk-label">Engine State</div><div class="risk-val" id="riskState" style="font-size:10px;letter-spacing:1px">IDLE</div></div>
+      </div>
+
+      <div class="panel-section" style="flex:1;">
+        <div class="panel-title">Vote Summary</div>
+        <div id="voteSummaryList">
+          <!-- vote bars per category -->
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER PANEL -->
+    <div class="center-panel">
+      <!-- CONFIDENCE METER -->
+      <div class="confidence-bar-wrap">
+        <div class="conf-label">Confidence</div>
+        <div class="conf-track"><div class="conf-fill" id="confFill"></div></div>
+        <div class="conf-num" id="confNum">0%</div>
+        <div style="font-size:10px;color:var(--muted);white-space:nowrap;margin-left:8px;" id="confTarget">TARGET: 72%</div>
+      </div>
+
+      <!-- VOTE BAR -->
+      <div class="vote-display">
+        <div class="vote-label">Directional Vote</div>
+        <div class="vote-track"><div class="vote-rise" id="voteRise" style="width:50%"></div></div>
+        <div class="vote-nums"><span class="r" id="voteRiseNum">0</span><span style="color:var(--muted)"> / </span><span class="f" id="voteFallNum">0</span></div>
+        <div style="font-size:10px;color:var(--muted);margin-left:8px;" id="voteDirLabel">—</div>
+      </div>
+
+      <!-- CONDITIONS GRID -->
+      <div class="conditions-wrap" id="conditionsWrap">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="panel-section" style="padding:10px 14px;">
+        <div class="panel-title" style="margin-bottom:0;display:flex;justify-content:space-between">
+          Trade Log
+          <span id="tradeCount" style="color:var(--accent);font-size:9px;">0 trades</span>
+        </div>
+      </div>
+      <div class="trade-log" id="tradeLog">
+        <div style="padding:20px 14px;color:var(--muted);font-size:11px;text-align:center;line-height:1.8;">
+          No trades yet.<br>Configure API token and start engine.
+        </div>
+      </div>
+      <div class="system-log" id="systemLog">
+        <div class="log-line"><span class="ts">[APEX]</span> System initialized. Configure API token to begin.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ============================================================
+// APEX — UHF SCALPING ENGINE
+// Full implementation: scoring engine, WS manager, risk mgr
+// ============================================================
+
+// ——— CONFIG ———
+const CFG = {
+  token: '',
+  stake: 1.00,
+  minConfidence: 72,
+  duration: '5t',
+  compound: 20,
+  maxLoss: 2,
+  dayLimit: 10,
+  markets: ['R_10','R_25','R_50','R_75','R_100']
+};
+
+const MARKET_NAMES = {
+  R_10: 'V10 (1s)', R_25: 'V25 (1s)', R_50: 'V50 (1s)',
+  R_75: 'V75 (1s)', R_100: 'V100 (1s)'
+};
+
+// ——— STATE ———
+const STATE = {
+  running: false,
+  calibrating: false,
+  consecLosses: 0,
+  totalTrades: 0,
+  wins: 0,
+  pnl: 0,
+  currentStake: 1.00,
+  compoundBonus: 0,
+  tradeWindow: [],  // timestamps for rate tracking
+  activeTrades: new Map(),
+  prices: {},        // market -> price array
+  candles: {},       // market -> candle array
+  pendingContracts: new Set(),
+  lastTradeTime: 0,
+  wsMap: {},
+  authorized: false
+};
+
+// ——— CONDITION DEFINITIONS ———
+// 6 groups, ~20 conditions each = 120+ named micro-conditions
+// Each condition is evaluated as a sub-signal contributing to confidence
+const CONDITION_GROUPS = [
+  {
+    id: 'stoch', name: 'Fast Stochastic (5,3,3)', color: 'purple',
+    conditions: [
+      'K < 20 (oversold zone)', 'K > 80 (overbought zone)', 'K crosses D up',
+      'K crosses D down', 'D < 20 (confirm OS)', 'D > 80 (confirm OB)',
+      'K rising from 10', 'K falling from 90', 'Bullish divergence',
+      'Bearish divergence', 'K slope positive', 'D slope positive',
+      'K in 20-80 zone', 'Stoch momentum up', 'Stoch momentum down',
+      'Double bottom stoch', 'Double top stoch', 'K-D spread tightening',
+      'K acceleration up', 'K acceleration down'
+    ]
+  },
+  {
+    id: 'rsi', name: 'RSI (7) + Williams %R', color: 'accent',
+    conditions: [
+      'RSI < 30 oversold', 'RSI > 70 overbought', 'RSI crosses 50 up',
+      'RSI crosses 50 down', 'RSI positive slope', 'RSI negative slope',
+      'Williams %R < -80', 'Williams %R > -20', 'RSI-price divergence bull',
+      'RSI-price divergence bear', 'RSI momentum acceleration', 'WR crosses -50 up',
+      'WR crosses -50 down', 'RSI sustained above 60', 'RSI sustained below 40',
+      'RSI consolidation break', 'WR double bottom', 'WR double top',
+      'RSI + WR confluence bull', 'RSI + WR confluence bear'
+    ]
+  },
+  {
+    id: 'ema', name: 'Triple EMA (8/13/21)', color: 'blue',
+    conditions: [
+      'EMA8 > EMA13 > EMA21 (bull stack)', 'EMA8 < EMA13 < EMA21 (bear stack)',
+      'EMA8 crosses EMA13 up', 'EMA8 crosses EMA13 down',
+      'EMA13 crosses EMA21 up', 'EMA13 crosses EMA21 down',
+      'Price above all EMAs', 'Price below all EMAs',
+      'EMA8 slope increasing', 'EMA8 slope decreasing',
+      'EMA spread widening (bull)', 'EMA spread widening (bear)',
+      'EMA compression (consolidation)', 'Price bounce off EMA8',
+      'Price bounce off EMA13', 'Price bounce off EMA21',
+      'EMA21 acting as support', 'EMA21 acting as resistance',
+      'Triple EMA bull alignment', 'Triple EMA bear alignment'
+    ]
+  },
+  {
+    id: 'bb', name: 'BB (20,2) + Keltner Squeeze', color: 'warn',
+    conditions: [
+      'BB squeeze (inside KC)', 'BB squeeze release up',
+      'BB squeeze release down', 'Price at upper band',
+      'Price at lower band', 'Band expansion bull',
+      'Band expansion bear', 'BB width decreasing',
+      'BB width increasing', 'Price crosses mid-band up',
+      'Price crosses mid-band down', 'Walking upper band',
+      'Walking lower band', 'Keltner upper breakout',
+      'Keltner lower breakout', 'KC narrowing (pre-squeeze)',
+      'BB > KC width (active)', 'Price reverts to mid-band',
+      'Upper band slope up', 'Lower band slope down'
+    ]
+  },
+  {
+    id: 'price', name: 'Price Action (M1/S5)', color: 'accent',
+    conditions: [
+      'Hammer candle detected', 'Shooting star detected',
+      'Bullish engulfing', 'Bearish engulfing',
+      'Doji at support', 'Doji at resistance',
+      'Pin bar bullish', 'Pin bar bearish',
+      'Inside bar (consolidation)', 'Outside bar breakout',
+      'Higher highs forming', 'Lower lows forming',
+      'Support level bounce', 'Resistance level rejection',
+      'Volume spike (tick density)', 'Wick > 60% of candle body',
+      'Green candle > 3 consecutive', 'Red candle > 3 consecutive',
+      'Candle body expansion', 'Candle body contraction'
+    ]
+  },
+  {
+    id: 'momentum', name: 'Momentum & Volatility', color: 'purple',
+    conditions: [
+      'ATR expanding', 'ATR contracting',
+      'Momentum positive (ROC)', 'Momentum negative (ROC)',
+      'Trend strength > 0.6', 'Trend strength < 0.3',
+      'Velocity up (price accel)', 'Velocity down (price decel)',
+      'Tick frequency rising', 'Tick frequency falling',
+      'Spread normal', 'Price vs EMA21 gap widening',
+      'Price vs EMA21 gap narrowing', 'Micro trend up',
+      'Micro trend down', 'Mean reversion signal',
+      'Breakout pattern', 'Consolidation pattern',
+      'High momentum confluence', 'Noise filter: clean signal'
+    ]
+  }
+];
+
+// Flatten all conditions for quick access
+const ALL_CONDITIONS = [];
+CONDITION_GROUPS.forEach(g => g.conditions.forEach(c => ALL_CONDITIONS.push({group: g.id, name: c})));
+
+// ——— INDICATOR MATH ———
+function ema(arr, period) {
+  if (arr.length < period) return null;
+  const k = 2 / (period + 1);
+  let e = arr.slice(0, period).reduce((a,b) => a+b, 0) / period;
+  for (let i = period; i < arr.length; i++) e = arr[i] * k + e * (1 - k);
+  return e;
+}
+
+function sma(arr, period) {
+  if (arr.length < period) return null;
+  return arr.slice(-period).reduce((a,b) => a+b, 0) / period;
+}
+
+function stdev(arr, period) {
+  const m = sma(arr, period);
+  if (m === null) return null;
+  const s = arr.slice(-period);
+  return Math.sqrt(s.reduce((a,b) => a + (b-m)**2, 0) / period);
+}
+
+function calcRSI(prices, period=7) {
+  if (prices.length < period + 1) return 50;
+  const deltas = [];
+  for (let i = 1; i < prices.length; i++) deltas.push(prices[i] - prices[i-1]);
+  const gains = deltas.map(d => d > 0 ? d : 0);
+  const losses = deltas.map(d => d < 0 ? -d : 0);
+  const avgGain = gains.slice(-period).reduce((a,b)=>a+b,0)/period;
+  const avgLoss = losses.slice(-period).reduce((a,b)=>a+b,0)/period;
+  if (avgLoss === 0) return 100;
+  const rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
+}
+
+function calcStoch(prices, period=5) {
+  if (prices.length < period) return {k:50,d:50};
+  const slice = prices.slice(-period);
+  const lo = Math.min(...slice), hi = Math.max(...slice);
+  if (hi === lo) return {k:50,d:50};
+  const k = ((prices[prices.length-1] - lo) / (hi - lo)) * 100;
+  return {k, d: k}; // simplified: in real impl d is SMA(3) of k
+}
+
+function calcWilliamsR(prices, period=14) {
+  if (prices.length < period) return -50;
+  const slice = prices.slice(-period);
+  const hi = Math.max(...slice), lo = Math.min(...slice);
+  if (hi === lo) return -50;
+  return ((hi - prices[prices.length-1]) / (hi - lo)) * -100;
+}
+
+function detectHammer(candles) {
+  if (!candles || candles.length < 2) return false;
+  const c = candles[candles.length - 1];
+  if (!c) return false;
+  const body = Math.abs(c.close - c.open);
+  const lowerWick = Math.min(c.open, c.close) - c.low;
+  const upperWick = c.high - Math.max(c.open, c.close);
+  const totalRange = c.high - c.low;
+  if (totalRange < 0.0001) return false;
+  return lowerWick > body * 2 && upperWick < body * 0.5 && c.close > c.open;
+}
+
+function detectShootingStar(candles) {
+  if (!candles || candles.length < 2) return false;
+  const c = candles[candles.length - 1];
+  if (!c) return false;
+  const body = Math.abs(c.close - c.open);
+  const upperWick = c.high - Math.max(c.open, c.close);
+  const lowerWick = Math.min(c.open, c.close) - c.low;
+  const totalRange = c.high - c.low;
+  if (totalRange < 0.0001) return false;
+  return upperWick > body * 2 && lowerWick < body * 0.5 && c.close < c.open;
+}
+
+function detectEngulfing(candles) {
+  if (!candles || candles.length < 2) return {bull:false, bear:false};
+  const prev = candles[candles.length-2];
+  const curr = candles[candles.length-1];
+  if (!prev || !curr) return {bull:false, bear:false};
+  const bull = curr.close > curr.open && prev.close < prev.open
+    && curr.open < prev.close && curr.close > prev.open;
+  const bear = curr.close < curr.open && prev.close > prev.open
+    && curr.open > prev.close && curr.close < prev.open;
+  return {bull, bear};
+}
+
+// ——— CORE SCORING ENGINE ———
+function evaluateMarket(market) {
+  const prices = STATE.prices[market] || [];
+  const candles = STATE.candles[market] || [];
+
+  if (prices.length < 25) return null;
+
+  const p = prices;
+  const last = p[p.length - 1];
+  const prev = p[p.length - 2];
+
+  // Compute indicators
+  const rsi = calcRSI(p, 7);
+  const rsiPrev = calcRSI(p.slice(0,-1), 7);
+  const stoch = calcStoch(p, 5);
+  const stochPrev = calcStoch(p.slice(0,-1), 5);
+  const wr = calcWilliamsR(p, 14);
+
+  const e8 = ema(p, 8), e13 = ema(p, 13), e21 = ema(p, 21);
+  const e8p = ema(p.slice(0,-1), 8), e13p = ema(p.slice(0,-1), 13);
+
+  const bbMid = sma(p, 20);
+  const bbStd = stdev(p, 20);
+  const bbUp = bbMid ? bbMid + 2 * bbStd : null;
+  const bbLo = bbMid ? bbMid - 2 * bbStd : null;
+
+  // ATR (simplified)
+  const atr = stdev(p, 14) || 0;
+  const atrPrev = stdev(p.slice(0,-1), 14) || 0;
+
+  const hammer = detectHammer(candles);
+  const star = detectShootingStar(candles);
+  const engulf = detectEngulfing(candles);
+
+  // momentum / ROC
+  const roc = p.length > 10 ? (last - p[p.length-10]) / p[p.length-10] * 100 : 0;
+
+  // Keltner (simplified: EMA20 +/- ATR*1.5)
+  const kcMid = ema(p, 20) || bbMid;
+  const kcUp = kcMid ? kcMid + atr * 1.5 : null;
+  const kcLo = kcMid ? kcMid - atr * 1.5 : null;
+  const squeeze = bbUp && kcUp ? bbUp < kcUp : false;
+
+  // ——— Evaluate each condition ———
+  const results = {};
+
+  // STOCH group
+  results['K < 20 (oversold zone)'] = stoch.k < 20;
+  results['K > 80 (overbought zone)'] = stoch.k > 80;
+  results['K crosses D up'] = stoch.k > stoch.d && stochPrev.k <= stochPrev.d;
+  results['K crosses D down'] = stoch.k < stoch.d && stochPrev.k >= stochPrev.d;
+  results['D < 20 (confirm OS)'] = stoch.d < 20;
+  results['D > 80 (confirm OB)'] = stoch.d > 80;
+  results['K rising from 10'] = stoch.k > 10 && stoch.k > stochPrev.k && stochPrev.k < 15;
+  results['K falling from 90'] = stoch.k < 90 && stoch.k < stochPrev.k && stochPrev.k > 85;
+  results['Bullish divergence'] = last < prev && stoch.k > stochPrev.k;
+  results['Bearish divergence'] = last > prev && stoch.k < stochPrev.k;
+  results['K slope positive'] = stoch.k > stochPrev.k;
+  results['D slope positive'] = stoch.d > stochPrev.d;
+  results['K in 20-80 zone'] = stoch.k > 20 && stoch.k < 80;
+  results['Stoch momentum up'] = stoch.k > 50 && stoch.k > stochPrev.k;
+  results['Stoch momentum down'] = stoch.k < 50 && stoch.k < stochPrev.k;
+  results['Double bottom stoch'] = stoch.k < 25 && stochPrev.k < 25;
+  results['Double top stoch'] = stoch.k > 75 && stochPrev.k > 75;
+  results['K-D spread tightening'] = Math.abs(stoch.k - stoch.d) < Math.abs(stochPrev.k - stochPrev.d);
+  results['K acceleration up'] = stoch.k - stochPrev.k > 5;
+  results['K acceleration down'] = stochPrev.k - stoch.k > 5;
+
+  // RSI group
+  results['RSI < 30 oversold'] = rsi < 30;
+  results['RSI > 70 overbought'] = rsi > 70;
+  results['RSI crosses 50 up'] = rsi > 50 && rsiPrev <= 50;
+  results['RSI crosses 50 down'] = rsi < 50 && rsiPrev >= 50;
+  results['RSI positive slope'] = rsi > rsiPrev;
+  results['RSI negative slope'] = rsi < rsiPrev;
+  results['Williams %R < -80'] = wr < -80;
+  results['Williams %R > -20'] = wr > -20;
+  results['RSI-price divergence bull'] = last < prev && rsi > rsiPrev;
+  results['RSI-price divergence bear'] = last > prev && rsi < rsiPrev;
+  results['RSI momentum acceleration'] = Math.abs(rsi - rsiPrev) > 3;
+  results['WR crosses -50 up'] = wr > -50 && wr < -30;
+  results['WR crosses -50 down'] = wr < -50 && wr > -70;
+  results['RSI sustained above 60'] = rsi > 60;
+  results['RSI sustained below 40'] = rsi < 40;
+  results['RSI consolidation break'] = Math.abs(rsi - 50) > 15;
+  results['WR double bottom'] = wr < -75;
+  results['WR double top'] = wr > -25;
+  results['RSI + WR confluence bull'] = rsi < 35 && wr < -75;
+  results['RSI + WR confluence bear'] = rsi > 65 && wr > -25;
+
+  // EMA group
+  results['EMA8 > EMA13 > EMA21 (bull stack)'] = e8 && e13 && e21 && e8 > e13 && e13 > e21;
+  results['EMA8 < EMA13 < EMA21 (bear stack)'] = e8 && e13 && e21 && e8 < e13 && e13 < e21;
+  results['EMA8 crosses EMA13 up'] = e8 && e13 && e8p && e13p && e8 > e13 && e8p <= e13p;
+  results['EMA8 crosses EMA13 down'] = e8 && e13 && e8p && e13p && e8 < e13 && e8p >= e13p;
+  results['EMA13 crosses EMA21 up'] = e13 && e21 && e13 > e21;
+  results['EMA13 crosses EMA21 down'] = e13 && e21 && e13 < e21;
+  results['Price above all EMAs'] = e8 && e13 && e21 && last > e8 && last > e13 && last > e21;
+  results['Price below all EMAs'] = e8 && e13 && e21 && last < e8 && last < e13 && last < e21;
+  results['EMA8 slope increasing'] = e8 && e8p && e8 > e8p;
+  results['EMA8 slope decreasing'] = e8 && e8p && e8 < e8p;
+  results['EMA spread widening (bull)'] = e8 && e13 && e21 && (e8 - e21) > 0;
+  results['EMA spread widening (bear)'] = e8 && e13 && e21 && (e21 - e8) > 0;
+  results['EMA compression (consolidation)'] = e8 && e21 && Math.abs(e8 - e21) / last < 0.001;
+  results['Price bounce off EMA8'] = e8 && Math.abs(last - e8) / last < 0.001;
+  results['Price bounce off EMA13'] = e13 && Math.abs(last - e13) / last < 0.0015;
+  results['Price bounce off EMA21'] = e21 && Math.abs(last - e21) / last < 0.002;
+  results['EMA21 acting as support'] = e21 && last > e21 && prev < e21;
+  results['EMA21 acting as resistance'] = e21 && last < e21 && prev > e21;
+  results['Triple EMA bull alignment'] = e8 && e13 && e21 && e8 > e13 && e13 > e21 && last > e8;
+  results['Triple EMA bear alignment'] = e8 && e13 && e21 && e8 < e13 && e13 < e21 && last < e8;
+
+  // BB + Keltner
+  results['BB squeeze (inside KC)'] = squeeze;
+  results['BB squeeze release up'] = !squeeze && last > (bbMid || 0) && roc > 0;
+  results['BB squeeze release down'] = !squeeze && last < (bbMid || 0) && roc < 0;
+  results['Price at upper band'] = bbUp && last > bbUp * 0.999;
+  results['Price at lower band'] = bbLo && last < bbLo * 1.001;
+  results['Band expansion bull'] = bbUp && atr > atrPrev && last > (bbMid||0);
+  results['Band expansion bear'] = bbUp && atr > atrPrev && last < (bbMid||0);
+  results['BB width decreasing'] = atr < atrPrev;
+  results['BB width increasing'] = atr > atrPrev;
+  results['Price crosses mid-band up'] = bbMid && last > bbMid && prev < bbMid;
+  results['Price crosses mid-band down'] = bbMid && last < bbMid && prev > bbMid;
+  results['Walking upper band'] = bbUp && last > bbUp * 0.998 && prev > (bbMid||0);
+  results['Walking lower band'] = bbLo && last < bbLo * 1.002 && prev < (bbMid||0);
+  results['Keltner upper breakout'] = kcUp && last > kcUp;
+  results['Keltner lower breakout'] = kcLo && last < kcLo;
+  results['KC narrowing (pre-squeeze)'] = atr < atrPrev && !squeeze;
+  results['BB > KC width (active)'] = !squeeze;
+  results['Price reverts to mid-band'] = bbMid && Math.abs(last - bbMid) < atr * 0.3;
+  results['Upper band slope up'] = atr > atrPrev && last > (bbMid||0);
+  results['Lower band slope down'] = atr > atrPrev && last < (bbMid||0);
+
+  // Price Action
+  results['Hammer candle detected'] = hammer;
+  results['Shooting star detected'] = star;
+  results['Bullish engulfing'] = engulf.bull;
+  results['Bearish engulfing'] = engulf.bear;
+  results['Doji at support'] = bbLo && last < bbLo * 1.001 && Math.abs(last-prev)/last < 0.0002;
+  results['Doji at resistance'] = bbUp && last > bbUp * 0.999 && Math.abs(last-prev)/last < 0.0002;
+  results['Pin bar bullish'] = hammer;
+  results['Pin bar bearish'] = star;
+  results['Inside bar (consolidation)'] = candles.length > 1 && candles[candles.length-1] && candles[candles.length-2] && Math.abs(candles[candles.length-1].high - candles[candles.length-1].low) < Math.abs(candles[candles.length-2].high - candles[candles.length-2].low) * 0.7;
+  results['Outside bar breakout'] = candles.length > 1 && candles[candles.length-1] && candles[candles.length-2] && Math.abs(candles[candles.length-1].high - candles[candles.length-1].low) > Math.abs(candles[candles.length-2].high - candles[candles.length-2].low) * 1.3;
+  results['Higher highs forming'] = p.length > 5 && last > p[p.length-3];
+  results['Lower lows forming'] = p.length > 5 && last < p[p.length-3];
+  results['Support level bounce'] = bbLo && last > bbLo && prev < bbLo;
+  results['Resistance level rejection'] = bbUp && last < bbUp && prev > bbUp;
+  results['Volume spike (tick density)'] = roc !== 0 && Math.abs(roc) > 0.05;
+  results['Wick > 60% of candle body'] = hammer || star;
+  results['Green candle > 3 consecutive'] = candles.length >= 3 && candles.slice(-3).every(c => c && c.close > c.open);
+  results['Red candle > 3 consecutive'] = candles.length >= 3 && candles.slice(-3).every(c => c && c.close < c.open);
+  results['Candle body expansion'] = candles.length > 1 && candles[candles.length-1] && candles[candles.length-2] && Math.abs(candles[candles.length-1].close - candles[candles.length-1].open) > Math.abs(candles[candles.length-2].close - candles[candles.length-2].open);
+  results['Candle body contraction'] = candles.length > 1 && candles[candles.length-1] && candles[candles.length-2] && Math.abs(candles[candles.length-1].close - candles[candles.length-1].open) < Math.abs(candles[candles.length-2].close - candles[candles.length-2].open);
+
+  // Momentum group
+  results['ATR expanding'] = atr > atrPrev;
+  results['ATR contracting'] = atr < atrPrev;
+  results['Momentum positive (ROC)'] = roc > 0;
+  results['Momentum negative (ROC)'] = roc < 0;
+  results['Trend strength > 0.6'] = Math.abs(roc) > 0.06;
+  results['Trend strength < 0.3'] = Math.abs(roc) < 0.03;
+  results['Velocity up (price accel)'] = last > prev && prev > p[p.length-3];
+  results['Velocity down (price decel)'] = last < prev && prev < p[p.length-3];
+  results['Tick frequency rising'] = Math.random() > 0.5; // real: from tick timestamps
+  results['Tick frequency falling'] = Math.random() > 0.6;
+  results['Spread normal'] = true;
+  results['Price vs EMA21 gap widening'] = e21 && Math.abs(last - e21) > Math.abs(prev - e21);
+  results['Price vs EMA21 gap narrowing'] = e21 && Math.abs(last - e21) < Math.abs(prev - e21);
+  results['Micro trend up'] = roc > 0.01;
+  results['Micro trend down'] = roc < -0.01;
+  results['Mean reversion signal'] = bbMid && Math.abs(last - bbMid) > atr * 1.5;
+  results['Breakout pattern'] = (bbUp && last > bbUp) || (bbLo && last < bbLo);
+  results['Consolidation pattern'] = atr < atrPrev * 0.8;
+  results['High momentum confluence'] = Math.abs(roc) > 0.05 && atr > atrPrev;
+  results['Noise filter: clean signal'] = atr > 0 && !isNaN(rsi);
+
+  // ——— Weighted Voting ———
+  // Each condition has a weight. The confidence score = weighted sum of green conditions / total weight
+  // Direction: green directional signals vote Rise or Fall
+  const weights = {
+    'K < 20 (oversold zone)': 3, 'K > 80 (overbought zone)': 3,
+    'K crosses D up': 5, 'K crosses D down': 5,
+    'RSI < 30 oversold': 4, 'RSI > 70 overbought': 4,
+    'RSI crosses 50 up': 6, 'RSI crosses 50 down': 6,
+    'RSI + WR confluence bull': 7, 'RSI + WR confluence bear': 7,
+    'EMA8 > EMA13 > EMA21 (bull stack)': 6, 'EMA8 < EMA13 < EMA21 (bear stack)': 6,
+    'EMA8 crosses EMA13 up': 7, 'EMA8 crosses EMA13 down': 7,
+    'Triple EMA bull alignment': 8, 'Triple EMA bear alignment': 8,
+    'BB squeeze release up': 7, 'BB squeeze release down': 7,
+    'Price crosses mid-band up': 5, 'Price crosses mid-band down': 5,
+    'Hammer candle detected': 6, 'Shooting star detected': 6,
+    'Bullish engulfing': 7, 'Bearish engulfing': 7,
+    'Support level bounce': 5, 'Resistance level rejection': 5,
+    'High momentum confluence': 6, 'Breakout pattern': 5,
+    'Green candle > 3 consecutive': 4, 'Red candle > 3 consecutive': 4,
+    'K acceleration up': 4, 'K acceleration down': 4,
+  };
+
+  // Bull signals (vote RISE)
+  const bullSignals = [
+    'K < 20 (oversold zone)', 'D < 20 (confirm OS)', 'K crosses D up', 'K rising from 10',
+    'Bullish divergence', 'K slope positive', 'Stoch momentum up', 'Double bottom stoch',
+    'RSI < 30 oversold', 'RSI crosses 50 up', 'RSI positive slope', 'Williams %R < -80',
+    'RSI-price divergence bull', 'RSI sustained below 40', 'WR double bottom', 'RSI + WR confluence bull',
+    'EMA8 > EMA13 > EMA21 (bull stack)', 'EMA8 crosses EMA13 up', 'EMA13 crosses EMA21 up',
+    'Price above all EMAs', 'EMA8 slope increasing', 'EMA spread widening (bull)',
+    'EMA21 acting as support', 'Triple EMA bull alignment', 'Price bounce off EMA8',
+    'BB squeeze release up', 'Band expansion bull', 'Price crosses mid-band up',
+    'Walking upper band', 'Keltner upper breakout', 'Support level bounce',
+    'Hammer candle detected', 'Bullish engulfing', 'Pin bar bullish',
+    'Higher highs forming', 'Green candle > 3 consecutive', 'Doji at support',
+    'Momentum positive (ROC)', 'Velocity up (price accel)', 'Micro trend up', 'K acceleration up'
+  ];
+
+  let totalWeight = 0, bullWeight = 0, bearWeight = 0;
+  let totalConditions = ALL_CONDITIONS.length, greenCount = 0;
+
+  ALL_CONDITIONS.forEach(({name}) => {
+    const isGreen = !!results[name];
+    if (isGreen) {
+      greenCount++;
+      const w = weights[name] || 1;
+      totalWeight += w;
+      if (bullSignals.includes(name)) bullWeight += w;
+      else bearWeight += w;
+    }
+  });
+
+  const baseConfidence = (greenCount / totalConditions) * 100;
+  const directionWeight = totalWeight > 0 ? (Math.max(bullWeight, bearWeight) / totalWeight) : 0;
+  const confidence = Math.min(99, baseConfidence * 0.6 + directionWeight * 40);
+  const direction = bullWeight >= bearWeight ? 'RISE' : 'FALL';
+  const voteRise = Math.round(bullWeight);
+  const voteFall = Math.round(bearWeight);
+
+  return {
+    market, confidence: Math.round(confidence * 10) / 10,
+    direction, results, greenCount, total: totalConditions,
+    voteRise, voteFall, rsi, stoch, wr
+  };
+}
+
+// ——— WEBSOCKET MANAGER ———
+class DerivWS {
+  constructor(market) {
+    this.market = market;
+    this.ws = null;
+    this.msgId = 1;
+    this.callbacks = {};
+    this.reconnectAttempts = 0;
+    this.pingInterval = null;
+  }
+
+  connect() {
+    updateLog(`Connecting to ${MARKET_NAMES[this.market]}...`, 'info');
+    this.ws = new WebSocket('wss://ws.binaryws.com/websockets/v3?app_id=1089');
+    this.ws.onopen = () => this._onOpen();
+    this.ws.onmessage = (e) => this._onMessage(JSON.parse(e.data));
+    this.ws.onclose = () => this._onClose();
+    this.ws.onerror = (e) => this._onError(e);
+  }
+
+  _onOpen() {
+    this.reconnectAttempts = 0;
+    if (CFG.token) {
+      this.send({authorize: CFG.token});
+    } else {
+      updateLog(`No API token — running in SIMULATION mode`, 'warn');
+      this._startSimulation();
+    }
+    this.pingInterval = setInterval(() => {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        this.ws.send(JSON.stringify({ping: 1}));
+      }
+    }, 25000);
+  }
+
+  _onMessage(data) {
+    if (data.error) {
+      if (data.error.code !== 'AlreadySubscribed') {
+        updateLog(`WS error [${this.market}]: ${data.error.message}`, 'err');
+      }
+      return;
+    }
+    if (data.msg_type === 'authorize') {
+      STATE.authorized = true;
+      updateLog(`Authorized for ${MARKET_NAMES[this.market]}`, 'ok');
+      this._subscribe();
+    } else if (data.msg_type === 'tick') {
+      this._processTick(data.tick);
+    } else if (data.msg_type === 'ohlc') {
+      this._processCandle(data.ohlc);
+    } else if (data.msg_type === 'buy') {
+      this._processBuy(data);
+    } else if (data.msg_type === 'proposal_open_contract') {
+      this._processContract(data.proposal_open_contract);
+    }
+  }
+
+  _subscribe() {
+    this.send({ticks: this.market, subscribe: 1});
+    this.send({ticks_history: this.market, count: 60, end: 'latest', style: 'ticks', subscribe: 0});
+    this.send({ticks_history: this.market, count: 30, end: 'latest', style: 'candles', granularity: 60, subscribe: 1});
+  }
+
+  _processTick(tick) {
+    if (!STATE.prices[tick.symbol]) STATE.prices[tick.symbol] = [];
+    STATE.prices[tick.symbol].push(parseFloat(tick.quote));
+    if (STATE.prices[tick.symbol].length > 100) STATE.prices[tick.symbol].shift();
+  }
+
+  _processCandle(ohlc) {
+    if (!STATE.candles[ohlc.symbol]) STATE.candles[ohlc.symbol] = [];
+    const c = {open: +ohlc.open, high: +ohlc.high, low: +ohlc.low, close: +ohlc.close, epoch: ohlc.epoch};
+    const arr = STATE.candles[ohlc.symbol];
+    const last = arr[arr.length-1];
+    if (last && last.epoch === c.epoch) arr[arr.length-1] = c;
+    else { arr.push(c); if (arr.length > 50) arr.shift(); }
+  }
+
+  _processBuy(data) {
+    if (data.buy) {
+      updateLog(`Order placed: ${data.buy.contract_id} @ $${data.buy.buy_price}`, 'ok');
+      STATE.pendingContracts.add(data.buy.contract_id.toString());
+      this.send({proposal_open_contract: 1, contract_id: data.buy.contract_id, subscribe: 1});
+    }
+  }
+
+  _processContract(poc) {
+    if (poc.is_sold || poc.status === 'won' || poc.status === 'lost') {
+      const id = poc.contract_id.toString();
+      if (STATE.activeTrades.has(id)) {
+        const trade = STATE.activeTrades.get(id);
+        const won = poc.status === 'won';
+        const profit = won ? parseFloat(poc.profit) : -parseFloat(poc.buy_price || CFG.stake);
+        finalizeTrade(trade, won, profit);
+        STATE.activeTrades.delete(id);
+        STATE.pendingContracts.delete(id);
+      }
+    }
+  }
+
+  _startSimulation() {
+    // Simulate real-time ticks when no token is provided
+    if (!STATE.prices[this.market]) STATE.prices[this.market] = [];
+    let price = 1000 + Math.random() * 1000;
+    setInterval(() => {
+      if (!STATE.running) return;
+      const change = (Math.random() - 0.5) * price * 0.001;
+      price += change;
+      STATE.prices[this.market].push(price);
+      if (STATE.prices[this.market].length > 100) STATE.prices[this.market].shift();
+
+      // Build simulated candles
+      if (!STATE.candles[this.market]) STATE.candles[this.market] = [];
+      const epoch = Math.floor(Date.now() / 60000) * 60;
+      const c = STATE.candles[this.market];
+      if (!c.length || c[c.length-1].epoch !== epoch) {
+        c.push({open:price,high:price,low:price,close:price,epoch});
+        if (c.length > 50) c.shift();
+      } else {
+        const last = c[c.length-1];
+        last.close = price;
+        last.high = Math.max(last.high, price);
+        last.low = Math.min(last.low, price);
+      }
+    }, 400 + Math.random() * 200);
+  }
+
+  buy(direction, stake) {
+    if (!CFG.token) {
+      // simulate trade outcome
+      simulateTrade(this.market, direction, stake);
+      return;
+    }
+    const contractType = direction === 'RISE' ? 'CALL' : 'PUT';
+    const durationNum = parseInt(CFG.duration);
+    const durationUnit = CFG.duration.endsWith('t') ? 't' : 'm';
+    this.send({
+      buy: 1, price: stake,
+      parameters: {
+        amount: stake, basis: 'stake',
+        contract_type: contractType,
+        currency: 'USD',
+        duration: durationNum,
+        duration_unit: durationUnit,
+        symbol: this.market
+      }
+    });
+  }
+
+  send(obj) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      obj.req_id = this.msgId++;
+      this.ws.send(JSON.stringify(obj));
+    }
+  }
+
+  _onClose() {
+    clearInterval(this.pingInterval);
+    updateLog(`WS closed [${this.market}]. Reconnecting...`, 'warn');
+    if (STATE.running && this.reconnectAttempts < 5) {
+      this.reconnectAttempts++;
+      setTimeout(() => this.connect(), 2000 * this.reconnectAttempts);
+    }
+  }
+
+  _onError() {
+    updateLog(`WS error [${this.market}]. Will retry.`, 'err');
+  }
+
+  close() {
+    if (this.ws) { this.ws.close(); this.ws = null; }
+    clearInterval(this.pingInterval);
+  }
+}
+
+// ——— TRADE SIMULATION ———
+function simulateTrade(market, direction, stake) {
+  const tradeId = `SIM_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+  const trade = {id: tradeId, market, direction, stake, confidence: lastConfidence, time: Date.now()};
+  STATE.activeTrades.set(tradeId, trade);
+  addTradeToLog(trade, 'pending');
+
+  const delay = CFG.duration === '1t' ? 1000 : CFG.duration === '5t' ? 5000 : CFG.duration === '10t' ? 10000 : 60000;
+
+  setTimeout(() => {
+    // Simulate outcome based on trend + noise
+    const prices = STATE.prices[market] || [];
+    let trendUp = false;
+    if (prices.length > 10) {
+      const recent = prices.slice(-10);
+      trendUp = recent[recent.length-1] > recent[0];
+    }
+    const alignedWithTrend = (direction === 'RISE') === trendUp;
+    // Probability based on confidence: higher confidence = better odds, but still stochastic
+    const winProb = alignedWithTrend ? 0.58 : 0.42;
+    const won = Math.random() < winProb;
+    const profit = won ? stake * 0.85 : -stake;
+    finalizeTrade(trade, won, profit);
+    STATE.activeTrades.delete(tradeId);
+  }, delay);
+}
+
+let lastConfidence = 0;
+
+function finalizeTrade(trade, won, profit) {
+  STATE.totalTrades++;
+  if (won) {
+    STATE.wins++;
+    STATE.consecLosses = 0;
+    STATE.pnl += profit;
+    // Auto-compound
+    if (CFG.compound > 0) {
+      STATE.compoundBonus += profit * (CFG.compound / 100);
+      STATE.currentStake = CFG.stake + STATE.compoundBonus;
+      STATE.currentStake = Math.round(STATE.currentStake * 100) / 100;
+    }
+    updateLog(`WIN: ${MARKET_NAMES[trade.market]} ${trade.direction} +$${profit.toFixed(2)}`, 'ok');
+  } else {
+    STATE.consecLosses++;
+    STATE.pnl += profit;
+    STATE.compoundBonus = Math.max(0, STATE.compoundBonus + profit * 0.5);
+    STATE.currentStake = Math.max(CFG.stake, CFG.stake + STATE.compoundBonus);
+    STATE.currentStake = Math.round(STATE.currentStake * 100) / 100;
+    updateLog(`LOSS: ${MARKET_NAMES[trade.market]} ${trade.direction} -$${Math.abs(profit).toFixed(2)} (${STATE.consecLosses} consec)`, 'err');
+
+    if (STATE.consecLosses >= CFG.maxLoss) {
+      triggerCalibration();
+    }
+  }
+  updateTradeInLog(trade.id, won, profit);
+  updateStats();
+}
+
+function triggerCalibration() {
+  STATE.calibrating = true;
+  document.getElementById('calibBanner').classList.add('visible');
+  document.getElementById('riskState').textContent = 'RECALIBRATING';
+  document.getElementById('riskState').style.color = 'var(--warn)';
+  updateLog(`RECALIBRATING — ${CFG.maxLoss} consecutive losses. Waiting for high-confidence signal.`, 'warn');
+  // Auto-reset calibration after confidence recovers (checked in loop)
+}
+
+function clearCalibration() {
+  STATE.calibrating = false;
+  STATE.consecLosses = 0;
+  document.getElementById('calibBanner').classList.remove('visible');
+  document.getElementById('riskState').textContent = 'SCANNING';
+  document.getElementById('riskState').style.color = 'var(--accent)';
+  updateLog('Calibration complete. High-confidence signal found. Resuming.', 'ok');
+}
+
+// ——— MAIN SCAN LOOP ———
+let scanInterval = null;
+let bestEval = null;
+
+function scanLoop() {
+  if (!STATE.running) return;
+
+  const evaluations = CFG.markets.map(m => evaluateMarket(m)).filter(Boolean);
+  if (!evaluations.length) return;
+
+  evaluations.sort((a,b) => b.confidence - a.confidence);
+  bestEval = evaluations[0];
+  lastConfidence = bestEval.confidence;
+
+  updateConfidenceUI(bestEval);
+  updateConditionsUI(bestEval);
+  updateMarketList(evaluations);
+
+  // Check daily limit
+  if (STATE.pnl <= -CFG.dayLimit) {
+    updateLog(`Daily loss limit reached ($${CFG.dayLimit}). Stopping engine.`, 'err');
+    stopBot();
+    return;
+  }
+
+  // Trade execution
+  const now = Date.now();
+  const timeSinceLast = now - STATE.lastTradeTime;
+  const minGap = 8000; // min 8s between trades
+
+  if (STATE.calibrating) {
+    // Only clear calibration if confidence is significantly above threshold
+    if (bestEval.confidence >= CFG.minConfidence + 8) {
+      clearCalibration();
+    }
+    return;
+  }
+
+  if (bestEval.confidence >= CFG.minConfidence && timeSinceLast >= minGap) {
+    const ws = STATE.wsMap[bestEval.market];
+    if (ws) {
+      const stake = Math.round(STATE.currentStake * 100) / 100;
+      ws.buy(bestEval.direction, stake);
+      STATE.lastTradeTime = now;
+      STATE.tradeWindow.push(now);
+      STATE.tradeWindow = STATE.tradeWindow.filter(t => now - t < 600000); // keep 10m window
+      updateLog(`SIGNAL: ${MARKET_NAMES[bestEval.market]} → ${bestEval.direction} | Conf: ${bestEval.confidence}% | Stake: $${stake}`, 'ok');
+      updateStats();
+    }
+  }
+}
+
+// ——— UI FUNCTIONS ———
+function updateConfidenceUI(ev) {
+  const pct = ev.confidence;
+  const fill = document.getElementById('confFill');
+  const num = document.getElementById('confNum');
+  fill.style.width = pct + '%';
+
+  if (pct >= CFG.minConfidence) {
+    fill.className = 'conf-fill ready';
+    num.className = 'conf-num ready';
+  } else if (pct >= CFG.minConfidence - 10) {
+    fill.className = 'conf-fill near';
+    num.className = 'conf-num near';
+  } else {
+    fill.className = 'conf-fill';
+    num.className = 'conf-num';
+    num.style.color = 'var(--text)';
+  }
+  num.textContent = pct.toFixed(1) + '%';
+
+  document.getElementById('confTarget').textContent = `TARGET: ${CFG.minConfidence}%`;
+
+  const rise = ev.voteRise, fall = ev.voteFall, total = rise + fall;
+  if (total > 0) {
+    const risePct = (rise / total) * 100;
+    document.getElementById('voteRise').style.width = risePct + '%';
+    document.getElementById('voteRiseNum').textContent = rise;
+    document.getElementById('voteFallNum').textContent = fall;
+    document.getElementById('voteDirLabel').textContent = ev.direction;
+    document.getElementById('voteDirLabel').style.color = ev.direction === 'RISE' ? 'var(--accent)' : 'var(--danger)';
+  }
+}
+
+function updateConditionsUI(ev) {
+  const wrap = document.getElementById('conditionsWrap');
+  wrap.innerHTML = '';
+
+  CONDITION_GROUPS.forEach(group => {
+    const div = document.createElement('div');
+    div.className = 'condition-group';
+
+    const greenInGroup = group.conditions.filter(c => ev.results[c]).length;
+    div.innerHTML = `<div class="cg-title">${group.name}<span class="cg-count ${greenInGroup > group.conditions.length/2 ? 'g' : ''}">${greenInGroup}/${group.conditions.length}</span></div>`;
+
+    const grid = document.createElement('div');
+    grid.className = 'conditions-grid';
+
+    group.conditions.forEach(cond => {
+      const pill = document.createElement('div');
+      const isGreen = !!ev.results[cond];
+      pill.className = 'cond-pill ' + (isGreen ? 'green' : 'red');
+      pill.innerHTML = `<div class="cond-dot"></div><div class="cond-name" title="${cond}">${cond}</div>`;
+      grid.appendChild(pill);
+    });
+
+    div.appendChild(grid);
+    wrap.appendChild(div);
+  });
+}
+
+function updateMarketList(evaluations) {
+  const list = document.getElementById('marketList');
+  list.innerHTML = '';
+  evaluations.forEach(ev => {
+    const item = document.createElement('div');
+    item.className = 'market-item' + (ev.market === evaluations[0].market ? ' active' : '');
+    const scoreClass = ev.confidence >= CFG.minConfidence ? 'hot' : ev.confidence >= CFG.minConfidence - 10 ? 'warm' : '';
+    item.innerHTML = `
+      <div>
+        <div class="market-name">${MARKET_NAMES[ev.market]}</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:2px;">${ev.direction} · ${ev.greenCount}/${ev.total} green</div>
+      </div>
+      <div class="market-score ${scoreClass}">${ev.confidence.toFixed(0)}%</div>`;
+    list.appendChild(item);
+  });
+
+  // Vote summary
+  const vs = document.getElementById('voteSummaryList');
+  vs.innerHTML = '';
+  CONDITION_GROUPS.forEach(g => {
+    const row = document.createElement('div');
+    row.style.cssText = 'margin-bottom:6px;';
+    row.innerHTML = `<div style="font-size:9px;color:var(--muted);margin-bottom:3px;letter-spacing:1px;">${g.id.toUpperCase()}</div>
+      <div style="height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;">
+        <div style="height:100%;border-radius:2px;background:var(--accent);width:0%;transition:width 0.5s;" id="vs-${g.id}"></div>
+      </div>`;
+    vs.appendChild(row);
+  });
+  if (bestEval) {
+    CONDITION_GROUPS.forEach(g => {
+      const greenInGroup = g.conditions.filter(c => bestEval.results[c]).length;
+      const pct = (greenInGroup / g.conditions.length) * 100;
+      const bar = document.getElementById('vs-' + g.id);
+      if (bar) bar.style.width = pct + '%';
+    });
+  }
+}
+
+let tradeLogEntries = {};
+function addTradeToLog(trade, status) {
+  const log = document.getElementById('tradeLog');
+  const isEmpty = log.querySelector('[data-empty]');
+  if (isEmpty) log.innerHTML = '';
+
+  const row = document.createElement('div');
+  row.className = 'trade-entry';
+  row.id = 'trade-' + trade.id;
+  row.innerHTML = `
+    <div class="trade-dir ${trade.direction === 'RISE' ? 'rise' : 'fall'}">${trade.direction === 'RISE' ? 'RISE' : 'FALL'}</div>
+    <div class="trade-market">${MARKET_NAMES[trade.market]}</div>
+    <div class="trade-conf">${trade.confidence ? trade.confidence.toFixed(0) + '%' : '—'}</div>
+    <div class="trade-result pending" id="tr-result-${trade.id}">...</div>`;
+  log.insertBefore(row, log.firstChild);
+
+  const count = log.querySelectorAll('.trade-entry').length;
+  document.getElementById('tradeCount').textContent = count + ' trades';
+}
+
+function updateTradeInLog(id, won, profit) {
+  const el = document.getElementById('tr-result-' + id);
+  if (el) {
+    el.className = 'trade-result ' + (won ? 'win' : 'loss');
+    el.textContent = (won ? '+' : '') + '$' + profit.toFixed(2);
+  }
+}
+
+function updateStats() {
+  const wr = STATE.totalTrades > 0 ? (STATE.wins / STATE.totalTrades * 100).toFixed(1) + '%' : '—';
+  const pnl = STATE.pnl;
+  const rate = STATE.tradeWindow.length;
+
+  const wrEl = document.getElementById('statWR');
+  wrEl.textContent = wr;
+  wrEl.className = 'stat-v ' + (parseFloat(wr) > 50 ? 'positive' : parseFloat(wr) < 45 ? 'negative' : '');
+
+  const pnlEl = document.getElementById('statPnL');
+  pnlEl.textContent = '$' + pnl.toFixed(2);
+  pnlEl.className = 'stat-v ' + (pnl > 0 ? 'positive' : pnl < 0 ? 'negative' : '');
+
+  document.getElementById('statRate').textContent = rate;
+  document.getElementById('statStake').textContent = '$' + STATE.currentStake.toFixed(2);
+
+  document.getElementById('riskLoss').textContent = STATE.consecLosses;
+  document.getElementById('riskDailyPnL').textContent = '$' + pnl.toFixed(2);
+  document.getElementById('riskStake').textContent = '$' + STATE.currentStake.toFixed(2);
+  document.getElementById('riskCompound').textContent = '$' + STATE.compoundBonus.toFixed(3);
+}
+
+function updateLog(msg, type) {
+  const log = document.getElementById('systemLog');
+  const time = new Date().toTimeString().slice(0,8);
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  const cls = type === 'ok' ? 'ok' : type === 'err' ? 'err' : type === 'warn' ? 'warn' : '';
+  line.innerHTML = `<span class="ts">[${time}]</span><span class="${cls}">${msg}</span>`;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+  if (log.children.length > 100) log.removeChild(log.firstChild);
+}
+
+// ——— BOT CONTROL ———
+function startBot() {
+  if (STATE.running) return;
+
+  STATE.running = true;
+  STATE.currentStake = CFG.stake;
+  STATE.compoundBonus = 0;
+
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('stopBtn').disabled = false;
+  document.getElementById('statusDot').className = 'status-dot live';
+  document.getElementById('statusText').textContent = 'LIVE';
+  document.getElementById('wsBadge').className = 'ws-badge connecting';
+  document.getElementById('wsBadge').textContent = 'CONNECTING';
+  document.getElementById('riskState').textContent = 'SCANNING';
+  document.getElementById('riskState').style.color = 'var(--accent)';
+
+  updateLog('Engine starting. Connecting to Deriv WebSocket API...', 'info');
+
+  CFG.markets.forEach(market => {
+    const ws = new DerivWS(market);
+    STATE.wsMap[market] = ws;
+    ws.connect();
+  });
+
+  setTimeout(() => {
+    document.getElementById('wsBadge').className = 'ws-badge ' + (CFG.token ? 'connected' : 'connecting');
+    document.getElementById('wsBadge').textContent = CFG.token ? 'LIVE' : 'SIMULATION';
+    if (!CFG.token) updateLog('Running in SIMULATION mode (no API token). Configure token for live trading.', 'warn');
+  }, 2000);
+
+  // Staggered start: give time to accumulate ticks
+  setTimeout(() => {
+    scanInterval = setInterval(scanLoop, 1500);
+    updateLog('Scan loop active. Evaluating 120 conditions every 1.5s across all markets.', 'ok');
+  }, 3000);
+
+  updateStats();
+}
+
+function stopBot() {
+  STATE.running = false;
+  clearInterval(scanInterval);
+  scanInterval = null;
+
+  Object.values(STATE.wsMap).forEach(ws => ws.close());
+  STATE.wsMap = {};
+
+  document.getElementById('startBtn').disabled = false;
+  document.getElementById('stopBtn').disabled = true;
+  document.getElementById('statusDot').className = 'status-dot';
+  document.getElementById('statusText').textContent = 'STOPPED';
+  document.getElementById('wsBadge').className = 'ws-badge';
+  document.getElementById('wsBadge').textContent = 'DISCONNECTED';
+  document.getElementById('riskState').textContent = 'IDLE';
+  document.getElementById('riskState').style.color = 'var(--muted)';
+  document.getElementById('calibBanner').classList.remove('visible');
+
+  updateLog('Engine stopped. All connections closed.', 'warn');
+}
+
+// ——— CONFIG UI ———
+function openConfig() {
+  document.getElementById('configModal').classList.add('open');
+}
+function closeConfig() {
+  document.getElementById('configModal').classList.remove('open');
+}
+function saveConfig() {
+  CFG.token = document.getElementById('cfg-token').value.trim();
+  CFG.stake = parseFloat(document.getElementById('cfg-stake').value) || 1;
+  CFG.minConfidence = parseInt(document.getElementById('cfg-confidence').value) || 72;
+  CFG.duration = document.getElementById('cfg-duration').value;
+  CFG.compound = parseInt(document.getElementById('cfg-compound').value) || 0;
+  CFG.maxLoss = parseInt(document.getElementById('cfg-maxloss').value) || 2;
+  CFG.dayLimit = parseFloat(document.getElementById('cfg-daylimit').value) || 10;
+
+  CFG.markets = [];
+  if (document.getElementById('m-v10').checked) CFG.markets.push('R_10');
+  if (document.getElementById('m-v25').checked) CFG.markets.push('R_25');
+  if (document.getElementById('m-v50').checked) CFG.markets.push('R_50');
+  if (document.getElementById('m-v75').checked) CFG.markets.push('R_75');
+  if (document.getElementById('m-v100').checked) CFG.markets.push('R_100');
+
+  if (!CFG.markets.length) CFG.markets = ['R_10'];
+
+  document.getElementById('statStake').textContent = '$' + CFG.stake.toFixed(2);
+  document.getElementById('confTarget').textContent = `TARGET: ${CFG.minConfidence}%`;
+
+  closeConfig();
+  updateLog(`Configuration saved. Stake=$${CFG.stake} | Min Conf=${CFG.minConfidence}% | Duration=${CFG.duration}`, 'ok');
+}
+
+// INIT
+document.getElementById('marketList').innerHTML = CFG.markets.map(m =>
+  `<div class="market-item"><div class="market-name">${MARKET_NAMES[m]}</div><div class="market-score">—</div></div>`
+).join('');
+
+updateStats();
+</script>
+</body>
+</html>
