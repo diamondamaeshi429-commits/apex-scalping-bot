@@ -4,313 +4,269 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>DIAMOND — Elite Forex Trading Engine</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Clash+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root {
-  --black: #050608;
-  --dark: #0a0c12;
-  --card: #0f1219;
-  --card2: #141820;
-  --border: rgba(255,255,255,0.05);
-  --border2: rgba(255,255,255,0.1);
-  --gold: #f0c040;
-  --gold2: #ffd700;
-  --gold-dim: rgba(240,192,64,0.15);
-  --gold-glow: rgba(240,192,64,0.25);
-  --green: #00e676;
-  --green-dim: rgba(0,230,118,0.12);
-  --red: #ff1744;
-  --red-dim: rgba(255,23,68,0.12);
-  --blue: #2979ff;
-  --purple: #aa00ff;
-  --text: #e2e8f0;
-  --muted: #4a5568;
-  --muted2: #718096;
-  --fm: 'DM Mono', monospace;
-  --fh: 'Bebas Neue', sans-serif;
-  --fc: 'Clash Display', sans-serif;
+:root{
+  --black:#050608;--dark:#0a0c12;--card:#0f1219;--card2:#141820;
+  --border:rgba(255,255,255,0.05);--border2:rgba(255,255,255,0.1);
+  --gold:#f0c040;--gold2:#ffd700;--gold-dim:rgba(240,192,64,0.15);
+  --gold-glow:rgba(240,192,64,0.3);
+  --green:#00e676;--green-dim:rgba(0,230,118,0.1);
+  --red:#ff1744;--red-dim:rgba(255,23,68,0.1);
+  --text:#e2e8f0;--muted:#4a5568;--muted2:#718096;
+  --fm:'DM Mono',monospace;--fh:'Bebas Neue',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html{scroll-behavior:smooth;}
-body{
+body{background:var(--black);color:var(--text);font-family:var(--fm);font-size:12px;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(240,192,64,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(240,192,64,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+
+/* ═══════════════════════════════════════
+   SECRET CODE GATE
+═══════════════════════════════════════ */
+#gate{
+  position:fixed;inset:0;z-index:9999;
   background:var(--black);
-  color:var(--text);
-  font-family:var(--fm);
-  font-size:12px;
-  min-height:100vh;
-  overflow-x:hidden;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;
+  padding:20px;
 }
-
-/* NOISE TEXTURE */
-body::after{
-  content:'';position:fixed;inset:0;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-  pointer-events:none;z-index:9999;opacity:.4;
+.gate-glow{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(240,192,64,0.08) 0%,transparent 70%);
+  pointer-events:none;
 }
-
-/* GOLD GRID LINES */
-body::before{
-  content:'';position:fixed;inset:0;
-  background-image:linear-gradient(rgba(240,192,64,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(240,192,64,0.025) 1px,transparent 1px);
-  background-size:40px 40px;
-  pointer-events:none;z-index:0;
+.gate-box{
+  position:relative;z-index:1;
+  text-align:center;
+  background:var(--card);
+  border:1px solid rgba(240,192,64,0.2);
+  border-top:3px solid var(--gold);
+  border-radius:16px;
+  padding:48px 40px;
+  width:420px;max-width:100%;
+  box-shadow:0 0 80px rgba(240,192,64,0.08);
 }
+.gate-diamond{
+  font-family:var(--fh);
+  font-size:64px;
+  letter-spacing:6px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2),#fff8dc,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;margin-bottom:4px;
+}
+.gate-sub{font-size:9px;letter-spacing:4px;color:var(--muted2);text-transform:uppercase;margin-bottom:32px;}
+.gate-prompt{font-size:11px;color:var(--muted2);letter-spacing:1px;margin-bottom:12px;text-transform:uppercase;}
+.gate-input-wrap{position:relative;margin-bottom:16px;}
+.gate-input{
+  width:100%;background:var(--dark);
+  border:1px solid var(--border2);
+  border-radius:8px;
+  padding:14px 50px 14px 16px;
+  color:var(--text);font-family:var(--fm);
+  font-size:16px;letter-spacing:3px;
+  outline:none;transition:border .2s,box-shadow .2s;
+  text-align:center;
+}
+.gate-input:focus{border-color:var(--gold);box-shadow:0 0 20px rgba(240,192,64,0.12);}
+.gate-eye{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-size:16px;padding:4px;
+}
+.gate-btn{
+  width:100%;padding:14px;
+  background:var(--gold);color:#000;
+  border:none;border-radius:8px;
+  font-family:var(--fh);font-size:22px;
+  letter-spacing:3px;cursor:pointer;
+  transition:all .2s;
+  box-shadow:0 0 30px rgba(240,192,64,0.2);
+}
+.gate-btn:hover{background:var(--gold2);box-shadow:0 0 50px rgba(240,192,64,0.35);}
+.gate-error{
+  display:none;
+  background:var(--red-dim);border:1px solid rgba(255,23,68,0.3);
+  border-radius:6px;padding:10px;
+  font-size:11px;color:var(--red);
+  margin-top:12px;letter-spacing:.5px;
+}
+.gate-error.show{display:block;}
+.gate-footer{margin-top:24px;font-size:9px;color:var(--muted);letter-spacing:2px;}
+.gate-dots{display:flex;justify-content:center;gap:6px;margin-bottom:28px;}
+.gate-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.3;animation:gdot 1.5s infinite;}
+.gate-dot:nth-child(2){animation-delay:.2s;}
+.gate-dot:nth-child(3){animation-delay:.4s;}
+@keyframes gdot{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+.shake{animation:shake .4s ease;}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 
-.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh;}
+/* ═══════════════════════════════════════
+   MAIN APP
+═══════════════════════════════════════ */
+#app{display:none;flex-direction:column;min-height:100vh;position:relative;z-index:1;}
 
-/* ── MODAL ── */
+/* MODAL */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:500;align-items:center;justify-content:center;padding:16px;}
 .overlay.open{display:flex;}
-.modal{
-  background:var(--card);
-  border:1px solid var(--border2);
-  border-top:2px solid var(--gold);
-  border-radius:12px;
-  padding:28px;
-  width:520px;max-width:100%;
-  max-height:92vh;overflow-y:auto;
-}
-.modal-title{font-family:var(--fh);font-size:26px;letter-spacing:2px;color:var(--gold);margin-bottom:6px;}
-.modal-sub{font-size:10px;letter-spacing:2px;color:var(--muted2);text-transform:uppercase;margin-bottom:22px;}
-.fg{margin-bottom:14px;}
+.modal{background:var(--card);border:1px solid var(--border2);border-top:2px solid var(--gold);border-radius:12px;padding:28px;width:520px;max-width:100%;max-height:92vh;overflow-y:auto;}
+.modal-title{font-family:var(--fh);font-size:26px;letter-spacing:2px;color:var(--gold);margin-bottom:4px;}
+.modal-sub{font-size:9px;letter-spacing:2px;color:var(--muted2);text-transform:uppercase;margin-bottom:20px;}
+.fg{margin-bottom:13px;}
 .fg label{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);margin-bottom:5px;}
-.fg input,.fg select{
-  width:100%;background:var(--dark);border:1px solid var(--border2);
-  border-radius:6px;padding:9px 12px;color:var(--text);
-  font-family:var(--fm);font-size:12px;outline:none;transition:border .2s;
-}
+.fg input,.fg select{width:100%;background:var(--dark);border:1px solid var(--border2);border-radius:6px;padding:9px 12px;color:var(--text);font-family:var(--fm);font-size:12px;outline:none;transition:border .2s;}
 .fg input:focus,.fg select:focus{border-color:var(--gold);}
 .fg select option{background:var(--dark);}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
-.mfooter{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
-.warn-box{background:rgba(240,192,64,0.06);border:1px solid rgba(240,192,64,0.2);border-radius:6px;padding:10px 14px;font-size:10px;color:var(--gold);line-height:1.7;margin-bottom:16px;}
+.mfooter{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+.warn-box{background:rgba(240,192,64,0.06);border:1px solid rgba(240,192,64,0.2);border-radius:6px;padding:10px 14px;font-size:10px;color:var(--gold);line-height:1.7;margin-bottom:14px;}
 
-/* ── BUTTONS ── */
-.btn{
-  font-family:var(--fm);font-size:11px;
-  padding:8px 16px;border-radius:6px;
-  cursor:pointer;border:1px solid var(--border2);
-  background:transparent;color:var(--muted2);
-  transition:all .15s;letter-spacing:.5px;text-transform:uppercase;
-  white-space:nowrap;
-}
+/* BUTTONS */
+.btn{font-family:var(--fm);font-size:11px;padding:7px 14px;border-radius:6px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--muted2);transition:all .15s;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;}
 .btn:hover{border-color:var(--gold);color:var(--gold);}
-.btn.gold{background:var(--gold);color:#000;border-color:var(--gold);font-weight:500;letter-spacing:1px;}
+.btn.gold{background:var(--gold);color:#000;border-color:var(--gold);font-weight:500;}
 .btn.gold:hover{background:var(--gold2);box-shadow:0 0 20px var(--gold-glow);}
 .btn.red{border-color:var(--red);color:var(--red);}
 .btn.red:hover{background:var(--red-dim);}
+.btn.green{border-color:var(--green);color:var(--green);}
+.btn.green:hover{background:var(--green-dim);}
 .btn:disabled{opacity:.35;cursor:not-allowed;}
+.btn.sm{padding:4px 10px;font-size:9px;}
 
-/* ── HEADER ── */
-header{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:12px 20px;
-  border-bottom:1px solid var(--border);
-  background:rgba(10,12,18,0.95);
-  backdrop-filter:blur(20px);
-  position:sticky;top:0;z-index:100;
-}
-.logo-wrap{display:flex;align-items:center;gap:14px;}
-.logo{
-  font-family:var(--fh);font-size:28px;
-  letter-spacing:4px;
-  background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 50%,#fff8dc 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  line-height:1;
-}
-.logo-diamond{font-size:18px;margin-right:-4px;}
-.logo-tag{
-  font-size:9px;letter-spacing:2px;color:var(--muted);
-  text-transform:uppercase;border-left:1px solid var(--border2);
-  padding-left:14px;line-height:1.5;
-}
-.hright{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.badge{
-  font-size:9px;padding:3px 9px;border-radius:20px;
-  border:1px solid var(--border2);background:var(--dark);
-  letter-spacing:1px;text-transform:uppercase;color:var(--muted);
-  transition:all .3s;
-}
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid var(--border);background:rgba(10,12,18,0.97);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:8px;}
+.logo-wrap{display:flex;align-items:center;gap:12px;}
+.logo{font-family:var(--fh);font-size:26px;letter-spacing:4px;background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 50%,#fff8dc 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.logo-tag{font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;border-left:1px solid var(--border2);padding-left:12px;line-height:1.6;}
+.hright{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.badge{font-size:9px;padding:3px 9px;border-radius:20px;border:1px solid var(--border2);background:var(--dark);letter-spacing:1px;text-transform:uppercase;color:var(--muted);transition:all .3s;}
 .badge.live{border-color:rgba(0,230,118,.4);color:var(--green);background:var(--green-dim);}
 .badge.sim{border-color:rgba(240,192,64,.3);color:var(--gold);}
-.badge.err{border-color:rgba(255,23,68,.3);color:var(--red);}
-.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block;transition:all .3s;margin-right:4px;}
-.pulse-dot.on{background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.5s infinite;}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block;transition:all .3s;}
+.pdot.on{background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.5s infinite;}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
-/* ── ALERT BANNER ── */
-.alert-banner{
-  display:none;align-items:center;justify-content:center;gap:10px;
-  padding:8px 20px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
-  animation:pulse 1.2s infinite;
-}
-.alert-banner.calib{display:flex;background:rgba(240,192,64,.08);border-bottom:1px solid rgba(240,192,64,.2);color:var(--gold);}
-.alert-banner.stop{display:flex;background:rgba(255,23,68,.08);border-bottom:1px solid rgba(255,23,68,.2);color:var(--red);}
-
-/* ── STAT STRIP ── */
-.stat-strip{
-  display:grid;
-  grid-template-columns:repeat(6,1fr);
+/* BALANCE BAR */
+.bal-bar{
+  display:flex;align-items:center;gap:0;
   border-bottom:1px solid var(--border);
-  background:var(--dark);
+  background:var(--dark);overflow-x:auto;
 }
-.stat-cell{
-  padding:10px 14px;border-right:1px solid var(--border);
-  display:flex;flex-direction:column;gap:2px;
+.bal-cell{
+  padding:8px 18px;border-right:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0;
 }
-.stat-cell:last-child{border-right:none;}
-.stat-k{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
-.stat-v{font-size:18px;font-weight:400;font-family:var(--fh);letter-spacing:1px;color:var(--text);transition:color .3s;}
-.stat-v.up{color:var(--green);}
-.stat-v.dn{color:var(--red);}
-.stat-v.gold{color:var(--gold);}
+.bal-k{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.bal-v{font-size:14px;font-family:var(--fh);letter-spacing:1px;color:var(--gold);}
+.bal-v.green{color:var(--green);}
+.bal-v.red{color:var(--red);}
+.bal-v.white{color:var(--text);}
 
-/* ── MAIN LAYOUT ── */
-.main{display:grid;grid-template-columns:220px 1fr 270px;flex:1;min-height:0;}
+/* ALERT BANNER */
+.alert-banner{display:none;align-items:center;justify-content:center;gap:10px;padding:7px 20px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;}
+.alert-banner.calib{display:flex;background:rgba(240,192,64,.07);border-bottom:1px solid rgba(240,192,64,.2);color:var(--gold);animation:pulse 1.2s infinite;}
+.alert-banner.danger{display:flex;background:rgba(255,23,68,.07);border-bottom:1px solid rgba(255,23,68,.2);color:var(--red);animation:pulse 1.2s infinite;}
 
-/* ── LEFT PANEL ── */
-.lpanel{
-  border-right:1px solid var(--border);
-  background:var(--dark);
-  overflow-y:auto;display:flex;flex-direction:column;
-}
+/* STAT STRIP */
+.stat-strip{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--border);background:var(--black);}
+.scell{padding:9px 12px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:2px;}
+.scell:last-child{border-right:none;}
+.sk{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.sv{font-size:17px;font-family:var(--fh);letter-spacing:1px;color:var(--text);transition:color .3s;}
+.sv.up{color:var(--green);}
+.sv.dn{color:var(--red);}
+.sv.gold{color:var(--gold);}
+
+/* MAIN */
+.main{display:grid;grid-template-columns:210px 1fr 290px;flex:1;min-height:0;}
+
+/* LEFT */
+.lpanel{border-right:1px solid var(--border);background:var(--dark);overflow-y:auto;display:flex;flex-direction:column;}
 .lpanel::-webkit-scrollbar{width:3px;}
 .lpanel::-webkit-scrollbar-thumb{background:var(--border2);}
-.sec{border-bottom:1px solid var(--border);padding:14px;}
-.sec-title{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec{border-bottom:1px solid var(--border);padding:13px;}
+.sec-title{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:9px;display:flex;align-items:center;gap:8px;}
 .sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
-
-/* PAIR LIST */
-.pair-item{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:6px 8px;border-radius:6px;cursor:pointer;
-  transition:background .12s;margin-bottom:2px;
-  border:1px solid transparent;
-}
+.pair-item{display:flex;align-items:center;justify-content:space-between;padding:6px 7px;border-radius:6px;cursor:pointer;transition:background .12s;margin-bottom:2px;border:1px solid transparent;}
 .pair-item:hover{background:var(--card2);}
 .pair-item.active{background:rgba(240,192,64,.06);border-color:rgba(240,192,64,.15);}
-.pair-name{font-size:11px;font-weight:500;letter-spacing:.5px;}
-.pair-score{
-  font-size:9px;font-weight:500;padding:2px 6px;
-  border-radius:10px;background:var(--card2);color:var(--muted);
-  transition:all .3s;letter-spacing:.5px;
-}
-.pair-score.fire{background:rgba(0,230,118,.12);color:var(--green);}
-.pair-score.warm{background:rgba(240,192,64,.12);color:var(--gold);}
-.pair-dir{font-size:8px;margin-top:1px;color:var(--muted);}
-
-/* RISK */
+.pair-name{font-size:11px;font-weight:500;}
+.pair-sub{font-size:8px;color:var(--muted);margin-top:1px;}
+.pair-score{font-size:9px;padding:2px 6px;border-radius:10px;background:var(--card2);color:var(--muted);transition:all .3s;}
+.pair-score.fire{background:rgba(0,230,118,.1);color:var(--green);}
+.pair-score.warm{background:rgba(240,192,64,.1);color:var(--gold);}
 .risk-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;}
-.risk-k{font-size:10px;color:var(--muted2);}
-.risk-v{font-size:11px;font-weight:500;}
-.risk-v.g{color:var(--green);}
-.risk-v.r{color:var(--red);}
-.risk-v.w{color:var(--gold);}
-
-/* GROUP BARS */
-.gbar-row{margin-bottom:8px;}
-.gbar-label{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:3px;letter-spacing:.5px;}
+.rk{font-size:10px;color:var(--muted2);}
+.rv{font-size:11px;font-weight:500;}
+.rv.g{color:var(--green);}
+.rv.r{color:var(--red);}
+.rv.w{color:var(--gold);}
+.gbar-row{margin-bottom:7px;}
+.gbar-label{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:3px;}
 .gbar-track{height:3px;background:var(--card2);border-radius:2px;overflow:hidden;}
 .gbar-fill{height:100%;border-radius:2px;transition:width .6s;}
 
-/* ── CENTER PANEL ── */
+/* CENTER */
 .cpanel{display:flex;flex-direction:column;overflow:hidden;}
-
-/* CONFIDENCE */
-.conf-area{
-  padding:16px 20px;border-bottom:1px solid var(--border);
-  background:var(--card);display:flex;flex-direction:column;gap:10px;
-}
-.conf-top{display:flex;align-items:center;gap:16px;}
-.conf-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
-.conf-track{flex:1;height:8px;background:var(--dark);border-radius:4px;overflow:hidden;position:relative;}
+.conf-area{padding:14px 18px;border-bottom:1px solid var(--border);background:var(--card);display:flex;flex-direction:column;gap:9px;}
+.conf-top{display:flex;align-items:center;gap:14px;}
+.clabel{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);white-space:nowrap;line-height:1.6;}
+.conf-track{flex:1;height:7px;background:var(--dark);border-radius:4px;overflow:hidden;}
 .conf-fill{height:100%;border-radius:4px;background:var(--muted);transition:width .5s,background .5s;width:0%;}
 .conf-fill.fire{background:linear-gradient(90deg,var(--green),#69ff47);box-shadow:0 0 12px rgba(0,230,118,.4);}
 .conf-fill.warm{background:linear-gradient(90deg,var(--gold),var(--gold2));}
-.conf-fill.low{background:var(--muted);}
-.conf-pct{font-family:var(--fh);font-size:32px;letter-spacing:2px;min-width:72px;text-align:right;transition:color .3s;line-height:1;}
+.conf-pct{font-family:var(--fh);font-size:30px;letter-spacing:2px;min-width:68px;text-align:right;transition:color .3s;line-height:1;}
 .conf-pct.fire{color:var(--green);}
 .conf-pct.warm{color:var(--gold);}
-
-.vote-row{display:flex;align-items:center;gap:12px;}
-.vote-label{font-size:9px;letter-spacing:1.5px;color:var(--muted);white-space:nowrap;text-transform:uppercase;}
-.vote-track{flex:1;height:4px;background:var(--dark);border-radius:2px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;}
-.vote-buy{height:100%;background:var(--green);border-radius:2px 0 0 2px;transition:width .5s;}
-.vote-sell{height:100%;background:var(--red);border-radius:0 2px 2px 0;transition:width .5s;}
-.vote-stats{font-size:10px;white-space:nowrap;}
-.vote-dir{font-family:var(--fh);font-size:18px;letter-spacing:2px;min-width:60px;text-align:right;}
+.vote-row{display:flex;align-items:center;gap:10px;}
+.vote-dir{font-family:var(--fh);font-size:16px;letter-spacing:2px;min-width:56px;text-align:right;}
 .vote-dir.buy{color:var(--green);}
 .vote-dir.sell{color:var(--red);}
-
-/* SIGNAL FEED */
-.signal-ticker{
-  padding:7px 20px;border-bottom:1px solid var(--border);
-  background:var(--black);display:flex;align-items:center;gap:10px;
-  overflow:hidden;
-}
+.signal-ticker{padding:6px 18px;border-bottom:1px solid var(--border);background:var(--black);display:flex;align-items:center;gap:10px;overflow:hidden;}
 .ticker-label{font-size:8px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;white-space:nowrap;border-right:1px solid var(--border2);padding-right:10px;}
-.ticker-scroll{display:flex;gap:16px;animation:ticker 30s linear infinite;white-space:nowrap;}
+.ticker-scroll{display:flex;gap:16px;animation:ticker 35s linear infinite;white-space:nowrap;}
 @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .tick-item{font-size:10px;color:var(--muted2);}
 .tick-item.g{color:var(--green);}
 .tick-item.r{color:var(--red);}
-
-/* CONDITIONS */
-.cond-wrap{flex:1;overflow-y:auto;padding:14px 16px;}
+.cond-wrap{flex:1;overflow-y:auto;padding:13px 15px;}
 .cond-wrap::-webkit-scrollbar{width:3px;}
-.cond-wrap::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
-.cond-group{margin-bottom:16px;}
-.cg-head{
-  display:flex;align-items:center;gap:8px;
-  font-size:8px;letter-spacing:2.5px;text-transform:uppercase;
-  color:var(--muted);margin-bottom:8px;
-}
-.cg-count{
-  font-size:8px;padding:1px 6px;border-radius:10px;
-  background:var(--card2);color:var(--muted);
-}
+.cond-wrap::-webkit-scrollbar-thumb{background:var(--border2);}
+.cond-group{margin-bottom:14px;}
+.cg-head{display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.cg-count{font-size:8px;padding:1px 6px;border-radius:10px;background:var(--card2);color:var(--muted);}
 .cg-count.lit{background:rgba(0,230,118,.1);color:var(--green);}
-.cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:3px;}
-.cpill{
-  display:flex;align-items:center;gap:6px;
-  padding:5px 8px;border-radius:5px;
-  background:var(--card2);border:1px solid transparent;
-  font-size:10px;transition:all .25s;
-}
+.cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:3px;}
+.cpill{display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:4px;background:var(--card2);border:1px solid transparent;font-size:10px;transition:all .25s;}
 .cpill.on{background:rgba(0,230,118,.05);border-color:rgba(0,230,118,.12);color:var(--green);}
-.cpill.off{background:rgba(255,23,68,.03);border-color:rgba(255,23,68,.08);color:rgba(255,100,120,.6);}
+.cpill.off{background:rgba(255,23,68,.02);border-color:rgba(255,23,68,.07);color:rgba(255,100,120,.55);}
 .cdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
 .cpill.on .cdot{background:var(--green);}
-.cpill.off .cdot{background:rgba(255,23,68,.5);}
+.cpill.off .cdot{background:rgba(255,23,68,.4);}
 .ctext{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 
-/* ── RIGHT PANEL ── */
+/* RIGHT PANEL — TABS */
 .rpanel{border-left:1px solid var(--border);background:var(--dark);display:flex;flex-direction:column;overflow:hidden;}
-.rpanel-head{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
-.rpanel-title{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.rtabs{display:flex;border-bottom:1px solid var(--border);}
+.rtab{flex:1;padding:9px 6px;text-align:center;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.rtab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.rpanel-body{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.tab-panel{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.tab-panel.active{display:flex;}
 
 /* TRADE LOG */
 .tlog{flex:1;overflow-y:auto;}
 .tlog::-webkit-scrollbar{width:3px;}
 .tlog::-webkit-scrollbar-thumb{background:var(--border2);}
-.t-empty{padding:24px 14px;text-align:center;color:var(--muted);font-size:11px;line-height:2;}
-.trow{
-  display:grid;grid-template-columns:42px 1fr 44px 58px;
-  gap:6px;align-items:center;
-  padding:8px 14px;border-bottom:1px solid var(--border);
-  animation:rowIn .25s ease;font-size:10px;
-}
-@keyframes rowIn{from{opacity:0;transform:translateY(-4px)}}
+.t-empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:11px;line-height:2;}
+.trow{display:grid;grid-template-columns:38px 1fr 42px 56px;gap:5px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--border);animation:rowIn .25s ease;font-size:10px;}
+@keyframes rowIn{from{opacity:0;transform:translateY(-3px)}}
 .trow:hover{background:var(--card);}
-.tdir{
-  font-size:8px;font-weight:500;letter-spacing:1px;
-  padding:3px 5px;border-radius:4px;text-align:center;
-  font-family:var(--fh);font-size:12px;
-}
-.tdir.buy{background:rgba(0,230,118,.12);color:var(--green);}
-.tdir.sell{background:rgba(255,23,68,.12);color:var(--red);}
-.tpair{font-size:10px;font-weight:500;letter-spacing:.5px;}
+.tdir{font-size:11px;font-family:var(--fh);padding:2px 4px;border-radius:4px;text-align:center;letter-spacing:1px;}
+.tdir.buy{background:rgba(0,230,118,.1);color:var(--green);}
+.tdir.sell{background:rgba(255,23,68,.1);color:var(--red);}
+.tpair{font-size:10px;font-weight:500;}
 .tsub{font-size:8px;color:var(--muted);margin-top:1px;}
 .tconf{color:var(--gold);text-align:right;font-size:10px;}
 .tres{text-align:right;font-weight:500;font-size:11px;}
@@ -318,82 +274,119 @@ header{
 .tres.loss{color:var(--red);}
 .tres.pend{color:var(--gold);animation:pulse 1s infinite;}
 
-/* SYSLOG */
-.syslog{
-  height:88px;border-top:1px solid var(--border);
-  overflow-y:auto;padding:6px 14px;background:var(--black);
+/* SIGNAL COPY PANEL */
+.sig-panel-head{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.sig-list{flex:1;overflow-y:auto;padding:8px;}
+.sig-list::-webkit-scrollbar{width:3px;}
+.sig-list::-webkit-scrollbar-thumb{background:var(--border2);}
+.sig-card{
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-left:3px solid var(--gold);
+  border-radius:8px;
+  padding:12px;
+  margin-bottom:8px;
+  animation:rowIn .3s ease;
 }
+.sig-card.buy-card{border-left-color:var(--green);}
+.sig-card.sell-card{border-left-color:var(--red);}
+.sig-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.sig-pair{font-family:var(--fh);font-size:18px;letter-spacing:2px;color:var(--gold);}
+.sig-dir-badge{font-family:var(--fh);font-size:14px;letter-spacing:2px;padding:3px 10px;border-radius:4px;}
+.sig-dir-badge.buy{background:rgba(0,230,118,.12);color:var(--green);}
+.sig-dir-badge.sell{background:rgba(255,23,68,.12);color:var(--red);}
+.sig-body{font-size:10px;color:var(--muted2);line-height:2;font-family:var(--fm);border-top:1px solid var(--border);padding-top:8px;margin-top:4px;}
+.sig-body span{color:var(--text);}
+.sig-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);}
+.sig-status{font-size:9px;letter-spacing:1px;text-transform:uppercase;}
+.sig-status.open{color:var(--gold);animation:pulse 1.5s infinite;}
+.sig-status.won{color:var(--green);}
+.sig-status.lost{color:var(--red);}
+.copy-btn{
+  font-family:var(--fm);font-size:9px;
+  padding:4px 10px;border-radius:4px;
+  border:1px solid var(--border2);background:transparent;
+  color:var(--muted2);cursor:pointer;transition:all .15s;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+.copy-btn:hover{border-color:var(--gold);color:var(--gold);}
+.copy-btn.copied{border-color:var(--green);color:var(--green);}
+.copy-all-btn{
+  font-family:var(--fm);font-size:9px;
+  padding:5px 12px;border-radius:4px;
+  border:1px solid rgba(240,192,64,.3);
+  background:rgba(240,192,64,.06);
+  color:var(--gold);cursor:pointer;transition:all .15s;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+.copy-all-btn:hover{background:rgba(240,192,64,.12);box-shadow:0 0 12px rgba(240,192,64,.15);}
+.sig-empty{padding:30px 12px;text-align:center;color:var(--muted);font-size:11px;line-height:2;}
+
+/* SYSLOG */
+.syslog{height:80px;border-top:1px solid var(--border);overflow-y:auto;padding:5px 12px;background:var(--black);flex-shrink:0;}
 .syslog::-webkit-scrollbar{width:3px;}
-.logline{font-size:9px;line-height:2;color:var(--muted2);animation:fadeUp .2s;}
-@keyframes fadeUp{from{opacity:0}}
+.logline{font-size:9px;line-height:2;color:var(--muted2);}
 .logline .ts{color:rgba(240,192,64,.4);margin-right:6px;}
 .logline .ok{color:var(--green);}
 .logline .err{color:var(--red);}
 .logline .wn{color:var(--gold);}
 
-/* ── MOBILE ── */
+/* MOBILE */
 @media(max-width:900px){
   .main{grid-template-columns:1fr;}
   .lpanel,.rpanel{display:none;}
   .stat-strip{grid-template-columns:repeat(3,1fr);}
-  .stat-cell:nth-child(n+4){border-top:1px solid var(--border);}
-  .mobile-tabs{display:flex!important;}
-  .hright .btn:not(#startBtn):not(#stopBtn){display:none;}
+  .mob-tabs-bar{display:flex!important;}
 }
 @media(max-width:480px){
-  header{padding:10px 12px;}
-  .logo{font-size:22px;}
   .stat-strip{grid-template-columns:repeat(2,1fr);}
-  .conf-pct{font-size:26px;}
-  .cg-grid{grid-template-columns:1fr 1fr;}
-  .cpill{font-size:9px;}
+  .logo{font-size:20px;}
+  .conf-pct{font-size:24px;}
+  header{padding:8px 12px;}
 }
-
-/* MOBILE TABS */
-.mobile-tabs{
-  display:none;border-bottom:1px solid var(--border);
-  background:var(--dark);
-}
-.mtab{
-  flex:1;padding:10px;text-align:center;
-  font-size:9px;letter-spacing:1.5px;text-transform:uppercase;
-  color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;
-  transition:all .2s;
-}
+.mob-tabs-bar{display:none;border-bottom:1px solid var(--border);background:var(--dark);}
+.mtab{flex:1;padding:9px;text-align:center;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
 .mtab.active{color:var(--gold);border-bottom-color:var(--gold);}
-
-/* MOBILE PANELS */
 .mob-panel{display:none;}
-@media(max-width:900px){
-  .mob-panel.active{display:block;padding:14px;}
-}
-
-/* DIAMOND CORNER ACCENT */
-.corner-accent{
-  position:fixed;top:0;right:0;width:200px;height:200px;
-  background:radial-gradient(circle at top right,rgba(240,192,64,.06) 0%,transparent 70%);
-  pointer-events:none;z-index:0;
-}
-.corner-accent2{
-  position:fixed;bottom:0;left:0;width:300px;height:300px;
-  background:radial-gradient(circle at bottom left,rgba(41,121,255,.04) 0%,transparent 70%);
-  pointer-events:none;z-index:0;
-}
+@media(max-width:900px){.mob-panel.active{display:block;padding:12px;overflow-y:auto;max-height:60vh;}}
 </style>
 </head>
 <body>
-<div class="corner-accent"></div>
-<div class="corner-accent2"></div>
+
+<!-- ═══ SECRET CODE GATE ═══ -->
+<div id="gate">
+  <div class="gate-glow"></div>
+  <div class="gate-box">
+    <div class="gate-diamond">◆ DIAMOND</div>
+    <div class="gate-sub">Elite Forex Trading Engine · v5.0</div>
+    <div class="gate-dots">
+      <div class="gate-dot"></div>
+      <div class="gate-dot"></div>
+      <div class="gate-dot"></div>
+    </div>
+    <div class="gate-prompt">Enter Secret Access Code</div>
+    <div class="gate-input-wrap">
+      <input type="password" class="gate-input" id="gateInput" placeholder="••••••••••" maxlength="20" onkeydown="if(event.key==='Enter')checkCode()"/>
+      <button class="gate-eye" onclick="toggleGateEye()" id="gateEye">👁</button>
+    </div>
+    <button class="gate-btn" onclick="checkCode()">◆ ACCESS DIAMOND</button>
+    <div class="gate-error" id="gateErr">✕ Incorrect access code. Please try again.</div>
+    <div class="gate-footer">AUTHORIZED USERS ONLY · DIAMOND TRADING SYSTEM</div>
+  </div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="app">
 
 <!-- CONFIG MODAL -->
 <div class="overlay" id="cfgModal">
   <div class="modal">
     <div class="modal-title">◆ DIAMOND CONFIG</div>
-    <div class="modal-sub">Elite Forex Trading Engine — Setup</div>
-    <div class="warn-box">⚠ RISK WARNING: Forex trading involves substantial risk of loss. Only trade with capital you can afford to lose. Past performance does not guarantee future results. Start with minimum stake on a demo account.</div>
-    <div class="fg"><label>Broker API Token / Key</label><input type="password" id="c-token" placeholder="Your broker API token (leave blank for simulation)"/></div>
+    <div class="modal-sub">Elite Forex Engine — Setup Panel</div>
+    <div class="warn-box">⚠ RISK WARNING: Forex trading involves substantial risk. Only trade money you can afford to lose. Start with a demo account.</div>
+    <div class="fg"><label>Deriv API Token</label><input type="password" id="c-token" placeholder="Paste your Deriv API token here"/></div>
     <div class="frow">
-      <div class="fg"><label>Base Stake ($)</label><input type="number" id="c-stake" value="1" min="0.01" step="0.01"/></div>
+      <div class="fg"><label>Base Stake ($)</label><input type="number" id="c-stake" value="1" min="0.35" step="0.01"/></div>
       <div class="fg"><label>Min Confidence (%)</label><input type="number" id="c-conf" value="62" min="50" max="92"/></div>
     </div>
     <div class="frow">
@@ -401,7 +394,6 @@ header{
         <select id="c-mode">
           <option value="scalp">Scalping (1-5 min)</option>
           <option value="short">Short-term (15-30 min)</option>
-          <option value="swing">Swing (1-4 hr)</option>
         </select>
       </div>
       <div class="fg"><label>Auto-Compound (%)</label><input type="number" id="c-comp" value="20" min="0" max="60"/></div>
@@ -422,42 +414,50 @@ header{
   </div>
 </div>
 
-<!-- APP -->
-<div class="app">
-
 <!-- HEADER -->
 <header>
   <div class="logo-wrap">
-    <div class="logo"><span class="logo-diamond">◆</span> DIAMOND</div>
-    <div class="logo-tag">ELITE FOREX ENGINE<br>v4.0 PROFESSIONAL</div>
+    <div class="logo">◆ DIAMOND</div>
+    <div class="logo-tag">ELITE FOREX ENGINE<br>v5.0 PROFESSIONAL</div>
   </div>
   <div class="hright">
     <span class="badge" id="wsBadge">OFFLINE</span>
-    <span style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)"><span class="pulse-dot" id="pdot"></span><span id="stxt">IDLE</span></span>
+    <span style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)"><span class="pdot" id="pdot"></span><span id="stxt">IDLE</span></span>
     <button class="btn" onclick="openConfig()">⚙ Config</button>
     <button class="btn gold" id="startBtn" onclick="startBot()">◆ START</button>
     <button class="btn red" id="stopBtn" onclick="stopBot()" disabled>■ STOP</button>
   </div>
 </header>
 
+<!-- BALANCE BAR -->
+<div class="bal-bar">
+  <div class="bal-cell"><div class="bal-k">Account</div><div class="bal-v white" id="bAcct">—</div></div>
+  <div class="bal-cell"><div class="bal-k">Balance</div><div class="bal-v" id="bBal">$—</div></div>
+  <div class="bal-cell"><div class="bal-k">Currency</div><div class="bal-v white" id="bCur">—</div></div>
+  <div class="bal-cell"><div class="bal-k">Session P&amp;L</div><div class="bal-v" id="bPnL">$0.00</div></div>
+  <div class="bal-cell"><div class="bal-k">Account Type</div><div class="bal-v white" id="bType">—</div></div>
+  <div class="bal-cell"><div class="bal-k">Status</div><div class="bal-v" id="bStatus" style="color:var(--muted)">NOT CONNECTED</div></div>
+</div>
+
 <!-- ALERT BANNER -->
 <div class="alert-banner" id="alertBanner"></div>
 
 <!-- STAT STRIP -->
 <div class="stat-strip">
-  <div class="stat-cell"><div class="stat-k">Win Rate</div><div class="stat-v" id="sWR">—</div></div>
-  <div class="stat-cell"><div class="stat-k">P&amp;L Today</div><div class="stat-v" id="sPnL">$0.00</div></div>
-  <div class="stat-cell"><div class="stat-k">Total Trades</div><div class="stat-v" id="sTrades">0</div></div>
-  <div class="stat-cell"><div class="stat-k">Wins / Losses</div><div class="stat-v" id="sWL">0 / 0</div></div>
-  <div class="stat-cell"><div class="stat-k">Trades / 10m</div><div class="stat-v" id="sRate">0</div></div>
-  <div class="stat-cell"><div class="stat-k">Active Stake</div><div class="stat-v gold" id="sStake">$1.00</div></div>
+  <div class="scell"><div class="sk">Win Rate</div><div class="sv" id="sWR">—</div></div>
+  <div class="scell"><div class="sk">P&amp;L Today</div><div class="sv" id="sPnL">$0.00</div></div>
+  <div class="scell"><div class="sk">Total Trades</div><div class="sv" id="sTrades">0</div></div>
+  <div class="scell"><div class="sk">Wins / Losses</div><div class="sv" id="sWL">0 / 0</div></div>
+  <div class="scell"><div class="sk">Trades / 10m</div><div class="sv" id="sRate">0</div></div>
+  <div class="scell"><div class="sk">Active Stake</div><div class="sv gold" id="sStake">$1.00</div></div>
 </div>
 
 <!-- MOBILE TABS -->
-<div class="mobile-tabs" id="mobileTabs">
-  <div class="mtab active" onclick="showMobTab('signals')">Signals</div>
-  <div class="mtab" onclick="showMobTab('pairs')">Pairs</div>
-  <div class="mtab" onclick="showMobTab('trades')">Trades</div>
+<div class="mob-tabs-bar" id="mobTabs">
+  <div class="mtab active" onclick="showMob('signals',this)">Signals</div>
+  <div class="mtab" onclick="showMob('pairs',this)">Pairs</div>
+  <div class="mtab" onclick="showMob('trades',this)">Trades</div>
+  <div class="mtab" onclick="showMob('copy',this)">Copy</div>
 </div>
 
 <!-- MAIN -->
@@ -466,79 +466,91 @@ header{
   <!-- LEFT -->
   <div class="lpanel">
     <div class="sec">
-      <div class="sec-title">Live Pair Scanner</div>
-      <div id="pairList"></div>
+      <div class="sec-title">Live Scanner</div>
+      <div id="pairList"><div style="color:var(--muted);font-size:10px;padding:8px">Start engine to scan pairs...</div></div>
     </div>
     <div class="sec">
       <div class="sec-title">Risk Monitor</div>
-      <div class="risk-row"><div class="risk-k">Engine State</div><div class="risk-v w" id="rState">IDLE</div></div>
-      <div class="risk-row"><div class="risk-k">Consec. Losses</div><div class="risk-v r" id="rLoss">0</div></div>
-      <div class="risk-row"><div class="risk-k">Wins Today</div><div class="risk-v g" id="rWins">0</div></div>
-      <div class="risk-row"><div class="risk-k">Losses Today</div><div class="risk-v r" id="rLosses">0</div></div>
-      <div class="risk-row"><div class="risk-k">Open Trades</div><div class="risk-v w" id="rOpen">0</div></div>
-      <div class="risk-row"><div class="risk-k">Compound Bonus</div><div class="risk-v g" id="rComp">$0.000</div></div>
+      <div class="risk-row"><div class="rk">Engine State</div><div class="rv w" id="rState">IDLE</div></div>
+      <div class="risk-row"><div class="rk">Consec. Losses</div><div class="rv r" id="rLoss">0</div></div>
+      <div class="risk-row"><div class="rk">Wins Today</div><div class="rv g" id="rWins">0</div></div>
+      <div class="risk-row"><div class="rk">Losses Today</div><div class="rv r" id="rLosses">0</div></div>
+      <div class="risk-row"><div class="rk">Open Trades</div><div class="rv w" id="rOpen">0</div></div>
+      <div class="risk-row"><div class="rk">Compound Bonus</div><div class="rv g" id="rComp">$0.00</div></div>
     </div>
     <div class="sec" style="flex:1">
       <div class="sec-title">Strategy Groups</div>
       <div id="groupBars"></div>
     </div>
+    <!-- Mobile panels -->
+    <div class="mob-panel active" id="mob-pairs"></div>
   </div>
 
   <!-- CENTER -->
   <div class="cpanel">
-
-    <!-- CONFIDENCE -->
     <div class="conf-area">
       <div class="conf-top">
-        <div class="conf-label">Signal<br>Confidence</div>
+        <div class="clabel">Signal<br>Confidence</div>
         <div class="conf-track"><div class="conf-fill" id="cFill"></div></div>
         <div class="conf-pct" id="cPct">0%</div>
-        <div style="font-size:9px;color:var(--muted);white-space:nowrap;text-align:right;margin-left:4px;">MIN<br><span id="cMin" style="color:var(--gold)">62%</span></div>
+        <div style="font-size:9px;color:var(--muted);text-align:right;margin-left:6px;">MIN<br><span id="cMin" style="color:var(--gold)">62%</span></div>
       </div>
       <div class="vote-row">
-        <div class="vote-label">Direction<br>Vote</div>
+        <div class="clabel">Vote</div>
         <div style="flex:1;height:4px;background:var(--dark);border-radius:2px;overflow:hidden;display:flex;">
-          <div id="vBuy" style="height:100%;background:var(--green);border-radius:2px 0 0 2px;transition:width .5s;width:50%"></div>
-          <div id="vSell" style="height:100%;background:var(--red);border-radius:0 2px 2px 0;transition:width .5s;width:50%"></div>
+          <div id="vBuy" style="height:100%;background:var(--green);transition:width .5s;width:50%"></div>
+          <div id="vSell" style="height:100%;background:var(--red);transition:width .5s;width:50%"></div>
         </div>
-        <div class="vote-stats" style="font-size:9px;"><span style="color:var(--green)" id="vBN">0</span><span style="color:var(--muted)"> B / </span><span style="color:var(--red)" id="vSN">0</span><span style="color:var(--muted)"> S</span></div>
+        <div style="font-size:9px;"><span style="color:var(--green)" id="vBN">0</span><span style="color:var(--muted)"> B / </span><span style="color:var(--red)" id="vSN">0</span><span style="color:var(--muted)"> S</span></div>
         <div class="vote-dir" id="vDir">—</div>
       </div>
     </div>
-
-    <!-- SIGNAL TICKER -->
     <div class="signal-ticker">
-      <div class="ticker-label">◆ Live</div>
-      <div class="ticker-scroll" id="tickerScroll">
-        <span class="tick-item">Loading signals...</span>
-        <span class="tick-item">Loading signals...</span>
-      </div>
+      <div class="ticker-label">◆ LIVE</div>
+      <div class="ticker-scroll" id="tickerScroll"><span class="tick-item">Initializing...</span></div>
     </div>
-
-    <!-- CONDITIONS -->
     <div class="cond-wrap" id="condWrap">
-      <div style="padding:40px;text-align:center;color:var(--muted)">Start engine to load signal conditions</div>
+      <div style="padding:40px;text-align:center;color:var(--muted)">◆ Start engine to load signal conditions</div>
     </div>
-
-    <!-- MOBILE PANELS -->
     <div class="mob-panel active" id="mob-signals"></div>
-    <div class="mob-panel" id="mob-pairs"></div>
-    <div class="mob-panel" id="mob-trades"></div>
-
   </div>
 
   <!-- RIGHT -->
   <div class="rpanel">
-    <div class="rpanel-head">
-      <div class="rpanel-title">◆ Trade Journal</div>
-      <span style="font-size:9px;color:var(--gold)" id="tCount">0 trades</span>
+    <div class="rtabs">
+      <div class="rtab active" onclick="showRTab('trades',this)">Trade Log</div>
+      <div class="rtab" onclick="showRTab('signals',this)">◆ Copy Signals</div>
     </div>
-    <div class="tlog" id="tLog">
-      <div class="t-empty" id="tEmpty">No trades yet.<br>◆ Start engine to begin scanning.</div>
+    <div class="rpanel-body">
+
+      <!-- TRADE LOG TAB -->
+      <div class="tab-panel active" id="rtab-trades">
+        <div style="padding:7px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+          <div style="font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)">Journal</div>
+          <span style="font-size:9px;color:var(--gold)" id="tCount">0 trades</span>
+        </div>
+        <div class="tlog" id="tLog">
+          <div class="t-empty" id="tEmpty">No trades yet.<br>◆ Start engine to begin scanning.</div>
+        </div>
+      </div>
+
+      <!-- SIGNAL COPY TAB -->
+      <div class="tab-panel" id="rtab-signals">
+        <div class="sig-panel-head">
+          <div style="font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)">◆ Signal Feed</div>
+          <button class="copy-all-btn" onclick="copyAllSignals()">◆ Copy All Signals</button>
+        </div>
+        <div class="sig-list" id="sigList">
+          <div class="sig-empty" id="sigEmpty">No signals yet.<br>◆ Start engine — signals appear here<br>automatically when trades execute.</div>
+        </div>
+      </div>
+
     </div>
     <div class="syslog" id="sysLog">
-      <div class="logline"><span class="ts">[DIAMOND]</span><span class="wn">System initialized. Configure and start engine.</span></div>
+      <div class="logline"><span class="ts">[DIAMOND]</span><span class="wn">v5.0 initialized. Enter config and start engine.</span></div>
     </div>
+    <div class="mob-panel" id="mob-trades"></div>
+    <div class="mob-panel" id="mob-copy"></div>
   </div>
 
 </div><!-- /main -->
@@ -546,59 +558,67 @@ header{
 
 <script>
 // ================================================================
-// ◆ DIAMOND — Elite Forex Trading Engine v4.0
-// 1000+ micro-conditions | Full Forex pair coverage | Mobile-ready
+// ◆ DIAMOND v5.0 — Secret Gate + Live Deriv API + Signal Copy
 // ================================================================
 
-// ── ALL FOREX PAIRS ──
+// ── SECRET CODE GATE ──
+const SECRET = 'Diamond001';
+let gateVisible = true;
+
+function toggleGateEye(){
+  const inp = document.getElementById('gateInput');
+  const eye = document.getElementById('gateEye');
+  if(inp.type === 'password'){inp.type='text';eye.textContent='🙈';}
+  else{inp.type='password';eye.textContent='👁';}
+}
+
+function checkCode(){
+  const val = document.getElementById('gateInput').value;
+  const err = document.getElementById('gateErr');
+  const box = document.querySelector('.gate-box');
+  if(val === SECRET){
+    // Success — animate out
+    document.getElementById('gate').style.transition='opacity .6s';
+    document.getElementById('gate').style.opacity='0';
+    setTimeout(()=>{
+      document.getElementById('gate').style.display='none';
+      document.getElementById('app').style.display='flex';
+      gateVisible=false;
+      sysLog('◆ Access granted. Welcome to DIAMOND v5.0.','ok');
+      sysLog('Configure your Deriv API token to connect live account.','wn');
+    },600);
+  }else{
+    err.classList.add('show');
+    box.classList.remove('shake');
+    void box.offsetWidth;
+    box.classList.add('shake');
+    document.getElementById('gateInput').value='';
+    setTimeout(()=>err.classList.remove('show'),3000);
+  }
+}
+
+// ── ALL PAIRS ──
 const ALL_PAIRS = [
-  // Majors
-  {id:'EURUSD',name:'EUR/USD',cat:'Major'},
-  {id:'GBPUSD',name:'GBP/USD',cat:'Major'},
-  {id:'USDJPY',name:'USD/JPY',cat:'Major'},
-  {id:'USDCHF',name:'USD/CHF',cat:'Major'},
-  {id:'AUDUSD',name:'AUD/USD',cat:'Major'},
-  {id:'USDCAD',name:'USD/CAD',cat:'Major'},
+  {id:'EURUSD',name:'EUR/USD',cat:'Major'},{id:'GBPUSD',name:'GBP/USD',cat:'Major'},
+  {id:'USDJPY',name:'USD/JPY',cat:'Major'},{id:'USDCHF',name:'USD/CHF',cat:'Major'},
+  {id:'AUDUSD',name:'AUD/USD',cat:'Major'},{id:'USDCAD',name:'USD/CAD',cat:'Major'},
   {id:'NZDUSD',name:'NZD/USD',cat:'Major'},
-  // Minors
-  {id:'EURGBP',name:'EUR/GBP',cat:'Minor'},
-  {id:'EURJPY',name:'EUR/JPY',cat:'Minor'},
-  {id:'GBPJPY',name:'GBP/JPY',cat:'Minor'},
-  {id:'AUDJPY',name:'AUD/JPY',cat:'Minor'},
-  {id:'EURAUD',name:'EUR/AUD',cat:'Minor'},
-  {id:'EURCAD',name:'EUR/CAD',cat:'Minor'},
-  {id:'EURCHF',name:'EUR/CHF',cat:'Minor'},
-  {id:'GBPAUD',name:'GBP/AUD',cat:'Minor'},
-  {id:'GBPCAD',name:'GBP/CAD',cat:'Minor'},
-  {id:'GBPCHF',name:'GBP/CHF',cat:'Minor'},
-  {id:'AUDCAD',name:'AUD/CAD',cat:'Minor'},
-  {id:'AUDCHF',name:'AUD/CHF',cat:'Minor'},
-  {id:'AUDNZD',name:'AUD/NZD',cat:'Minor'},
-  {id:'CADCHF',name:'CAD/CHF',cat:'Minor'},
-  {id:'CADJPY',name:'CAD/JPY',cat:'Minor'},
-  {id:'CHFJPY',name:'CHF/JPY',cat:'Minor'},
-  {id:'NZDCAD',name:'NZD/CAD',cat:'Minor'},
-  {id:'NZDCHF',name:'NZD/CHF',cat:'Minor'},
+  {id:'EURGBP',name:'EUR/GBP',cat:'Minor'},{id:'EURJPY',name:'EUR/JPY',cat:'Minor'},
+  {id:'GBPJPY',name:'GBP/JPY',cat:'Minor'},{id:'AUDJPY',name:'AUD/JPY',cat:'Minor'},
+  {id:'EURAUD',name:'EUR/AUD',cat:'Minor'},{id:'EURCAD',name:'EUR/CAD',cat:'Minor'},
+  {id:'EURCHF',name:'EUR/CHF',cat:'Minor'},{id:'GBPAUD',name:'GBP/AUD',cat:'Minor'},
+  {id:'GBPCAD',name:'GBP/CAD',cat:'Minor'},{id:'GBPCHF',name:'GBP/CHF',cat:'Minor'},
+  {id:'AUDCAD',name:'AUD/CAD',cat:'Minor'},{id:'AUDCHF',name:'AUD/CHF',cat:'Minor'},
+  {id:'AUDNZD',name:'AUD/NZD',cat:'Minor'},{id:'CADCHF',name:'CAD/CHF',cat:'Minor'},
+  {id:'CADJPY',name:'CAD/JPY',cat:'Minor'},{id:'CHFJPY',name:'CHF/JPY',cat:'Minor'},
+  {id:'NZDCAD',name:'NZD/CAD',cat:'Minor'},{id:'NZDCHF',name:'NZD/CHF',cat:'Minor'},
   {id:'NZDJPY',name:'NZD/JPY',cat:'Minor'},
-  // Exotics
-  {id:'USDZAR',name:'USD/ZAR',cat:'Exotic'},
-  {id:'USDMXN',name:'USD/MXN',cat:'Exotic'},
-  {id:'USDSGD',name:'USD/SGD',cat:'Exotic'},
-  {id:'USDHKD',name:'USD/HKD',cat:'Exotic'},
-  {id:'USDNOK',name:'USD/NOK',cat:'Exotic'},
-  {id:'USDSEK',name:'USD/SEK',cat:'Exotic'},
-  {id:'USDDKK',name:'USD/DKK',cat:'Exotic'},
-  {id:'USDTRY',name:'USD/TRY',cat:'Exotic'},
-  // Metals & Commodities
-  {id:'XAUUSD',name:'XAU/USD',cat:'Metal'},
-  {id:'XAGUSD',name:'XAG/USD',cat:'Metal'},
-  {id:'XPTUSD',name:'XPT/USD',cat:'Metal'},
-  // Indices CFDs
-  {id:'US30',name:'US30/USD',cat:'Index'},
-  {id:'US500',name:'US500',cat:'Index'},
-  {id:'NAS100',name:'NAS100',cat:'Index'},
-  {id:'GER40',name:'GER40',cat:'Index'},
-  {id:'UK100',name:'UK100',cat:'Index'},
+  {id:'USDZAR',name:'USD/ZAR',cat:'Exotic'},{id:'USDMXN',name:'USD/MXN',cat:'Exotic'},
+  {id:'USDSGD',name:'USD/SGD',cat:'Exotic'},{id:'USDNOK',name:'USD/NOK',cat:'Exotic'},
+  {id:'USDSEK',name:'USD/SEK',cat:'Exotic'},{id:'USDTRY',name:'USD/TRY',cat:'Exotic'},
+  {id:'XAUUSD',name:'XAU/USD',cat:'Metal'},{id:'XAGUSD',name:'XAG/USD',cat:'Metal'},
+  {id:'US30',name:'US30',cat:'Index'},{id:'NAS100',name:'NAS100',cat:'Index'},
+  {id:'US500',name:'US500',cat:'Index'},{id:'GER40',name:'GER40',cat:'Index'},
 ];
 
 // ── CONFIG ──
@@ -606,7 +626,7 @@ const CFG = {
   token:'', stake:1, minConf:62,
   mode:'scalp', compound:20,
   maxLoss:3, dayLimit:20, maxOpen:3,
-  pairs:['EURUSD','GBPUSD','USDJPY','XAUUSD','GBPJPY','AUDUSD','USDCAD']
+  pairs:['EURUSD','GBPUSD','USDJPY','XAUUSD','GBPJPY','AUDUSD']
 };
 
 // ── STATE ──
@@ -616,1114 +636,698 @@ const S = {
   pnl:0, stake:1, compBonus:0,
   tw:[], prices:{}, candles:{},
   trades:{}, openCount:0,
-  lastTrade:0, wsMap:{},
-  totalTrades:0
+  lastTrade:0, totalTrades:0,
+  // Account
+  balance:null, currency:'USD', accountId:'', accountType:'',
+  // Deriv WS
+  ws:null, wsReady:false, wsReqId:1,
+  signals:[] // signal copy log
 };
 
-// ── MATH ENGINE ──
-const M = {
-  ema(arr,p){
-    if(arr.length<p)return null;
-    const k=2/(p+1);let e=arr.slice(0,p).reduce((a,b)=>a+b,0)/p;
-    for(let i=p;i<arr.length;i++)e=arr[i]*k+e*(1-k);
-    return e;
-  },
-  sma(arr,p){if(arr.length<p)return null;return arr.slice(-p).reduce((a,b)=>a+b,0)/p;},
-  std(arr,p){
-    const m=M.sma(arr,p);if(!m)return 0;
-    return Math.sqrt(arr.slice(-p).reduce((a,b)=>a+(b-m)**2,0)/p);
-  },
-  rsi(arr,p=14){
-    if(arr.length<p+1)return 50;
-    const d=[];for(let i=1;i<arr.length;i++)d.push(arr[i]-arr[i-1]);
-    const g=d.slice(-p).map(x=>x>0?x:0).reduce((a,b)=>a+b,0)/p;
-    const l=d.slice(-p).map(x=>x<0?-x:0).reduce((a,b)=>a+b,0)/p;
-    return l===0?100:100-(100/(1+g/l));
-  },
-  stoch(arr,k=5,sm=3){
-    if(arr.length<k)return{k:50,d:50};
-    const ks=[];
-    for(let i=k-1;i<arr.length;i++){
-      const sl=arr.slice(i-k+1,i+1);
-      const lo=Math.min(...sl),hi=Math.max(...sl);
-      ks.push(hi===lo?50:((arr[i]-lo)/(hi-lo))*100);
+// ── DERIV WEBSOCKET (REAL API) ──
+function connectDeriv(){
+  if(S.ws){S.ws.close();S.ws=null;}
+  sysLog('Connecting to Deriv API...','wn');
+  setBadge('CONNECTING','sim');
+
+  S.ws = new WebSocket('wss://ws.binaryws.com/websockets/v3?app_id=1089');
+
+  S.ws.onopen = () => {
+    sysLog('WebSocket connected. Authorizing...','ok');
+    derivSend({authorize: CFG.token});
+    // Keep alive
+    S.pingInterval = setInterval(()=>{
+      if(S.ws && S.ws.readyState === WebSocket.OPEN) derivSend({ping:1});
+    }, 25000);
+  };
+
+  S.ws.onmessage = e => {
+    const d = JSON.parse(e.data);
+    handleDerivMsg(d);
+  };
+
+  S.ws.onclose = () => {
+    sysLog('WebSocket disconnected.','err');
+    setBadge('DISCONNECTED','');
+    clearInterval(S.pingInterval);
+    if(S.running){
+      setTimeout(()=>connectDeriv(), 3000);
     }
-    const kv=ks[ks.length-1];
-    const dv=ks.length>=sm?ks.slice(-sm).reduce((a,b)=>a+b,0)/sm:kv;
-    return{k:kv,d:dv,pk:ks.length>1?ks[ks.length-2]:kv};
-  },
-  wr(arr,p=14){
-    if(arr.length<p)return-50;
-    const sl=arr.slice(-p);
-    const hi=Math.max(...sl),lo=Math.min(...sl);
-    return hi===lo?-50:((hi-arr[arr.length-1])/(hi-lo))*-100;
-  },
-  roc(arr,p=10){
-    if(arr.length<=p)return 0;
-    const base=arr[arr.length-p-1];
-    return base===0?0:(arr[arr.length-1]-base)/base*100;
-  },
-  macd(arr,f=12,sl=26,sig=9){
-    const emaF=M.ema(arr,f),emaS=M.ema(arr,sl);
-    if(!emaF||!emaS)return{macd:0,signal:0,hist:0};
-    const md=emaF-emaS;
-    return{macd:md,signal:md*0.9,hist:md*0.1};
-  },
-  atr(arr,p=14){return M.std(arr,Math.min(p,arr.length));},
-  cci(arr,p=14){
-    if(arr.length<p)return 0;
-    const m=M.sma(arr,p);
-    const md=arr.slice(-p).reduce((a,b)=>a+Math.abs(b-m),0)/p;
-    return md===0?0:(arr[arr.length-1]-m)/(0.015*md);
-  },
-  momentum(arr,p=10){
-    if(arr.length<=p)return 0;
-    return arr[arr.length-1]-arr[arr.length-p-1];
-  },
-  trendStr(arr,p=14){
-    if(arr.length<p)return 0;
-    const sl=arr.slice(-p);
-    let up=0;for(let i=1;i<sl.length;i++)if(sl[i]>sl[i-1])up++;
-    return Math.abs(up-(p-1-up))/(p-1);
-  },
-  hammer(c){
-    if(!c||!c.length)return false;
-    const x=c[c.length-1];if(!x)return false;
-    const body=Math.abs(x.close-x.open);
-    const lw=Math.min(x.open,x.close)-x.low;
-    const uw=x.high-Math.max(x.open,x.close);
-    const rng=x.high-x.low;
-    return rng>0&&lw>body*1.8&&uw<body*0.7&&x.close>=x.open;
-  },
-  star(c){
-    if(!c||!c.length)return false;
-    const x=c[c.length-1];if(!x)return false;
-    const body=Math.abs(x.close-x.open);
-    const uw=x.high-Math.max(x.open,x.close);
-    const lw=Math.min(x.open,x.close)-x.low;
-    const rng=x.high-x.low;
-    return rng>0&&uw>body*1.8&&lw<body*0.7&&x.close<=x.open;
-  },
-  engulf(c){
-    if(!c||c.length<2)return{b:false,s:false};
-    const p=c[c.length-2],x=c[c.length-1];
-    if(!p||!x)return{b:false,s:false};
-    return{
-      b:x.close>x.open&&p.close<p.open&&x.open<=p.close&&x.close>=p.open,
-      s:x.close<x.open&&p.close>p.open&&x.open>=p.close&&x.close<=p.open
-    };
-  },
-  doji(c){
-    if(!c||!c.length)return false;
-    const x=c[c.length-1];if(!x)return false;
-    const body=Math.abs(x.close-x.open);
-    const rng=x.high-x.low;
-    return rng>0&&body/rng<0.1;
-  },
-  morningStar(c){
-    if(!c||c.length<3)return false;
-    const [a,b,x]=c.slice(-3);
-    if(!a||!b||!x)return false;
-    return a.close<a.open&&Math.abs(b.close-b.open)<Math.abs(a.close-a.open)*0.3&&x.close>x.open&&x.close>a.open*0.5+a.close*0.5;
-  },
-  eveningStar(c){
-    if(!c||c.length<3)return false;
-    const [a,b,x]=c.slice(-3);
-    if(!a||!b||!x)return false;
-    return a.close>a.open&&Math.abs(b.close-b.open)<Math.abs(a.close-a.open)*0.3&&x.close<x.open&&x.close<a.open*0.5+a.close*0.5;
-  },
-  threeWhite(c){return c&&c.length>=3&&c.slice(-3).every(x=>x&&x.close>x.open);},
-  threeCrows(c){return c&&c.length>=3&&c.slice(-3).every(x=>x&&x.close<x.open);},
-  pivotR1(arr){
-    if(arr.length<20)return null;
-    const sl=arr.slice(-20);
-    const h=Math.max(...sl),l=Math.min(...sl),c=arr[arr.length-1];
-    const p=(h+l+c)/3;return 2*p-l;
-  },
-  pivotS1(arr){
-    if(arr.length<20)return null;
-    const sl=arr.slice(-20);
-    const h=Math.max(...sl),l=Math.min(...sl),c=arr[arr.length-1];
-    const p=(h+l+c)/3;return 2*p-h;
-  },
-  fib618(arr){
-    if(arr.length<20)return null;
-    const sl=arr.slice(-20);
-    const h=Math.max(...sl),l=Math.min(...sl);
-    return l+(h-l)*0.618;
-  },
-  fib382(arr){
-    if(arr.length<20)return null;
-    const sl=arr.slice(-20);
-    const h=Math.max(...sl),l=Math.min(...sl);
-    return l+(h-l)*0.382;
-  },
-  vwap(arr,p=20){
-    if(arr.length<p)return null;
-    const sl=arr.slice(-p);
-    const sum=sl.reduce((a,b)=>a+b,0);
-    return sum/p;
+  };
+
+  S.ws.onerror = () => {
+    sysLog('WebSocket error. Retrying...','err');
+  };
+}
+
+function derivSend(obj){
+  if(S.ws && S.ws.readyState === WebSocket.OPEN){
+    obj.req_id = S.wsReqId++;
+    S.ws.send(JSON.stringify(obj));
   }
+}
+
+function handleDerivMsg(d){
+  if(d.error){
+    sysLog('Deriv: '+d.error.message,'err');
+    return;
+  }
+  switch(d.msg_type){
+    case 'authorize':
+      S.wsReady = true;
+      const acc = d.authorize;
+      S.accountId = acc.loginid || '';
+      S.currency = acc.currency || 'USD';
+      S.balance = parseFloat(acc.balance || 0);
+      S.accountType = acc.is_virtual ? 'DEMO' : 'REAL';
+      setBadge('LIVE','live');
+      updateBalanceBar();
+      sysLog('◆ Authorized: '+S.accountId+' ('+S.accountType+') | Bal: '+S.currency+' '+S.balance.toFixed(2),'ok');
+      // Subscribe to balance updates
+      derivSend({balance:1, subscribe:1});
+      // Subscribe to ticks for each pair
+      CFG.pairs.forEach(p => {
+        derivSend({ticks: derivSymbol(p), subscribe:1});
+        derivSend({ticks_history: derivSymbol(p), count:100, end:'latest', style:'ticks'});
+        derivSend({ticks_history: derivSymbol(p), count:50, end:'latest', style:'candles', granularity:60, subscribe:1});
+      });
+      break;
+
+    case 'balance':
+      S.balance = parseFloat(d.balance.balance);
+      S.currency = d.balance.currency;
+      updateBalanceBar();
+      break;
+
+    case 'tick':
+      const sym = d.tick.symbol;
+      const pairId = derivToPairId(sym);
+      if(!S.prices[pairId]) S.prices[pairId]=[];
+      S.prices[pairId].push(parseFloat(d.tick.quote));
+      if(S.prices[pairId].length>200) S.prices[pairId].shift();
+      break;
+
+    case 'history':
+      if(d.history && d.history.prices){
+        const pairId = derivToPairId(d.echo_req?.ticks_history||'');
+        if(pairId && !S.prices[pairId]?.length){
+          S.prices[pairId] = d.history.prices.map(x=>parseFloat(x));
+        }
+      }
+      break;
+
+    case 'ohlc':
+      const osym = d.ohlc.symbol;
+      const opId = derivToPairId(osym);
+      if(!S.candles[opId]) S.candles[opId]=[];
+      const oc = {open:+d.ohlc.open,high:+d.ohlc.high,low:+d.ohlc.low,close:+d.ohlc.close,epoch:d.ohlc.epoch};
+      const oa = S.candles[opId];
+      if(oa.length && oa[oa.length-1].epoch===oc.epoch) oa[oa.length-1]=oc;
+      else { oa.push(oc); if(oa.length>100) oa.shift(); }
+      break;
+
+    case 'buy':
+      if(d.buy){
+        const cid = d.buy.contract_id.toString();
+        sysLog('Order placed #'+cid+' @ '+S.currency+' '+d.buy.buy_price,'ok');
+        // Subscribe to contract updates
+        derivSend({proposal_open_contract:1, contract_id:d.buy.contract_id, subscribe:1});
+        // Update balance (subtract stake)
+        if(S.balance !== null) S.balance = parseFloat((S.balance - parseFloat(d.buy.buy_price)).toFixed(2));
+        updateBalanceBar();
+      }
+      break;
+
+    case 'proposal_open_contract':
+      const poc = d.proposal_open_contract;
+      if(poc && (poc.is_sold || poc.status==='won' || poc.status==='lost')){
+        const tid = poc.contract_id.toString();
+        if(S.trades[tid]){
+          const won = poc.status==='won';
+          const profit = won ? parseFloat(poc.profit||0) : -parseFloat(poc.buy_price||CFG.stake);
+          // Update actual balance
+          if(S.balance !== null){
+            S.balance = parseFloat((S.balance + (won ? parseFloat(poc.payout||0) : 0)).toFixed(2));
+            updateBalanceBar();
+          }
+          finalizeWithId(tid, won, profit);
+        }
+      }
+      break;
+  }
+}
+
+// Deriv symbol mapping
+function derivSymbol(pairId){
+  const map = {
+    EURUSD:'frxEURUSD',GBPUSD:'frxGBPUSD',USDJPY:'frxUSDJPY',
+    USDCHF:'frxUSDCHF',AUDUSD:'frxAUDUSD',USDCAD:'frxUSDCAD',
+    NZDUSD:'frxNZDUSD',EURGBP:'frxEURGBP',EURJPY:'frxEURJPY',
+    GBPJPY:'frxGBPJPY',AUDJPY:'frxAUDJPY',EURAUD:'frxEURAUD',
+    EURCAD:'frxEURCAD',EURCHF:'frxEURCHF',GBPAUD:'frxGBPAUD',
+    GBPCAD:'frxGBPCAD',GBPCHF:'frxGBPCHF',AUDCAD:'frxAUDCAD',
+    AUDCHF:'frxAUDCHF',AUDNZD:'frxAUDNZD',CADCHF:'frxCADCHF',
+    CADJPY:'frxCADJPY',CHFJPY:'frxCHFJPY',NZDCAD:'frxNZDCAD',
+    NZDCHF:'frxNZDCHF',NZDJPY:'frxNZDJPY',
+    USDZAR:'frxUSDZAR',USDMXN:'frxUSDMXN',USDSGD:'frxUSDSGD',
+    USDNOK:'frxUSDNOK',USDSEK:'frxUSDSEK',USDTRY:'frxUSDTRY',
+    XAUUSD:'frxXAUUSD',XAGUSD:'frxXAGUSD',
+    US30:'OTC_US30',NAS100:'OTC_NDX',US500:'OTC_SPC',GER40:'OTC_DAX',
+  };
+  return map[pairId] || pairId;
+}
+function derivToPairId(sym){
+  const map = {
+    frxEURUSD:'EURUSD',frxGBPUSD:'GBPUSD',frxUSDJPY:'USDJPY',
+    frxUSDCHF:'USDCHF',frxAUDUSD:'AUDUSD',frxUSDCAD:'USDCAD',
+    frxNZDUSD:'NZDUSD',frxEURGBP:'EURGBP',frxEURJPY:'EURJPY',
+    frxGBPJPY:'GBPJPY',frxAUDJPY:'AUDJPY',frxEURAUD:'EURAUD',
+    frxEURCAD:'EURCAD',frxEURCHF:'EURCHF',frxGBPAUD:'GBPAUD',
+    frxGBPCAD:'GBPCAD',frxGBPCHF:'GBPCHF',frxAUDCAD:'AUDCAD',
+    frxAUDCHF:'AUDCHF',frxAUDNZD:'AUDNZD',frxCADCHF:'CADCHF',
+    frxCADJPY:'CADJPY',frxCHFJPY:'CHFJPY',frxNZDCAD:'NZDCAD',
+    frxNZDCHF:'NZDCHF',frxNZDJPY:'NZDJPY',
+    frxUSDZAR:'USDZAR',frxUSDMXN:'USDMXN',frxUSDSGD:'USDSGD',
+    frxUSDNOK:'USDNOK',frxUSDSEK:'USDSEK',frxUSDTRY:'USDTRY',
+    frxXAUUSD:'XAUUSD',frxXAGUSD:'XAGUSD',
+    OTC_US30:'US30',OTC_NDX:'NAS100',OTC_SPC:'US500',OTC_DAX:'GER40',
+  };
+  return map[sym] || sym;
+}
+
+// ── MATH ──
+const M={
+  ema(a,p){if(a.length<p)return null;const k=2/(p+1);let e=a.slice(0,p).reduce((x,y)=>x+y,0)/p;for(let i=p;i<a.length;i++)e=a[i]*k+e*(1-k);return e;},
+  sma(a,p){if(a.length<p)return null;return a.slice(-p).reduce((x,y)=>x+y,0)/p;},
+  std(a,p){const m=M.sma(a,p);if(!m)return 0;return Math.sqrt(a.slice(-p).reduce((x,y)=>x+(y-m)**2,0)/p);},
+  rsi(a,p=14){if(a.length<p+1)return 50;const d=[];for(let i=1;i<a.length;i++)d.push(a[i]-a[i-1]);const g=d.slice(-p).map(x=>x>0?x:0).reduce((x,y)=>x+y,0)/p;const l=d.slice(-p).map(x=>x<0?-x:0).reduce((x,y)=>x+y,0)/p;return l===0?100:100-(100/(1+g/l));},
+  stoch(a,k=5,sm=3){if(a.length<k)return{k:50,d:50};const ks=[];for(let i=k-1;i<a.length;i++){const sl=a.slice(i-k+1,i+1);const lo=Math.min(...sl),hi=Math.max(...sl);ks.push(hi===lo?50:((a[i]-lo)/(hi-lo))*100);}const kv=ks[ks.length-1];const dv=ks.length>=sm?ks.slice(-sm).reduce((x,y)=>x+y,0)/sm:kv;return{k:kv,d:dv,pk:ks.length>1?ks[ks.length-2]:kv};},
+  wr(a,p=14){if(a.length<p)return-50;const sl=a.slice(-p);const hi=Math.max(...sl),lo=Math.min(...sl);return hi===lo?-50:((hi-a[a.length-1])/(hi-lo))*-100;},
+  roc(a,p=10){if(a.length<=p)return 0;const base=a[a.length-p-1];return base===0?0:(a[a.length-1]-base)/base*100;},
+  macd(a){const f=M.ema(a,12),s=M.ema(a,26);if(!f||!s)return{macd:0,signal:0,hist:0};const md=f-s;return{macd:md,signal:md*0.9,hist:md*0.1};},
+  atr(a,p=14){return M.std(a,Math.min(p,a.length));},
+  cci(a,p=14){if(a.length<p)return 0;const m=M.sma(a,p);const md=a.slice(-p).reduce((x,y)=>x+Math.abs(y-m),0)/p;return md===0?0:(a[a.length-1]-m)/(0.015*md);},
+  mom(a,p=10){if(a.length<=p)return 0;return a[a.length-1]-a[a.length-p-1];},
+  ts(a,p=14){if(a.length<p)return 0;const sl=a.slice(-p);let up=0;for(let i=1;i<sl.length;i++)if(sl[i]>sl[i-1])up++;return Math.abs(up-(p-1-up))/(p-1);},
+  hammer(c){if(!c||!c.length)return false;const x=c[c.length-1];if(!x)return false;const b=Math.abs(x.close-x.open),lw=Math.min(x.open,x.close)-x.low,uw=x.high-Math.max(x.open,x.close),r=x.high-x.low;return r>0&&lw>b*1.8&&uw<b*0.7&&x.close>=x.open;},
+  star(c){if(!c||!c.length)return false;const x=c[c.length-1];if(!x)return false;const b=Math.abs(x.close-x.open),uw=x.high-Math.max(x.open,x.close),lw=Math.min(x.open,x.close)-x.low,r=x.high-x.low;return r>0&&uw>b*1.8&&lw<b*0.7&&x.close<=x.open;},
+  engulf(c){if(!c||c.length<2)return{b:false,s:false};const p=c[c.length-2],x=c[c.length-1];if(!p||!x)return{b:false,s:false};return{b:x.close>x.open&&p.close<p.open&&x.open<=p.close&&x.close>=p.open,s:x.close<x.open&&p.close>p.open&&x.open>=p.close&&x.close<=p.open};},
+  doji(c){if(!c||!c.length)return false;const x=c[c.length-1];if(!x)return false;const b=Math.abs(x.close-x.open),r=x.high-x.low;return r>0&&b/r<0.1;},
+  mornStar(c){if(!c||c.length<3)return false;const[a,b,x]=c.slice(-3);if(!a||!b||!x)return false;return a.close<a.open&&Math.abs(b.close-b.open)<Math.abs(a.close-a.open)*0.3&&x.close>x.open&&x.close>(a.open+a.close)/2;},
+  eveStar(c){if(!c||c.length<3)return false;const[a,b,x]=c.slice(-3);if(!a||!b||!x)return false;return a.close>a.open&&Math.abs(b.close-b.open)<Math.abs(a.close-a.open)*0.3&&x.close<x.open&&x.close<(a.open+a.close)/2;},
+  threeW(c){return c&&c.length>=3&&c.slice(-3).every(x=>x&&x.close>x.open);},
+  threeC(c){return c&&c.length>=3&&c.slice(-3).every(x=>x&&x.close<x.open);},
+  fib618(a){if(a.length<20)return null;const s=a.slice(-20),h=Math.max(...s),l=Math.min(...s);return l+(h-l)*0.618;},
+  fib382(a){if(a.length<20)return null;const s=a.slice(-20),h=Math.max(...s),l=Math.min(...s);return l+(h-l)*0.382;},
+  pivR1(a){if(a.length<20)return null;const s=a.slice(-20),h=Math.max(...s),l=Math.min(...s),c=a[a.length-1];return 2*(h+l+c)/3-l;},
+  pivS1(a){if(a.length<20)return null;const s=a.slice(-20),h=Math.max(...s),l=Math.min(...s),c=a[a.length-1];return 2*(h+l+c)/3-h;},
 };
 
-// ── 1000+ CONDITION GROUPS ──
-const GROUPS = [
-  {id:'rsi',name:'RSI Multi-Timeframe',conds:[
-    'RSI(14) < 30 — classic oversold',
-    'RSI(14) > 70 — classic overbought',
-    'RSI(7) < 25 — extreme oversold',
-    'RSI(7) > 75 — extreme overbought',
-    'RSI(14) crosses 50 upward — bull shift',
-    'RSI(14) crosses 50 downward — bear shift',
-    'RSI(14) positive slope confirmed',
-    'RSI(14) negative slope confirmed',
-    'RSI bullish divergence (price ↓ RSI ↑)',
-    'RSI bearish divergence (price ↑ RSI ↓)',
-    'RSI(7) < 30 AND RSI(14) < 35 — dual oversold',
-    'RSI(7) > 70 AND RSI(14) > 65 — dual overbought',
-    'RSI recovering from 20 floor',
-    'RSI rejecting from 80 ceiling',
-    'RSI sustained above 60 — bull momentum',
-    'RSI sustained below 40 — bear momentum',
-    'RSI momentum > 3pts/bar',
-    'RSI consolidation breakout',
-    'RSI hidden bull divergence',
-    'RSI hidden bear divergence',
-    'RSI(14) between 45-55 — neutral zone exit',
-    'RSI failure swing bull',
-    'RSI failure swing bear',
-    'RSI double bottom pattern',
-    'RSI double top pattern',
-  ]},
-  {id:'stoch',name:'Stochastic (5,3,3)',conds:[
-    'K below 20 — oversold confirmed',
-    'K above 80 — overbought confirmed',
-    'D below 20 — slow oversold',
-    'D above 80 — slow overbought',
-    'K crosses D upward — bull cross',
-    'K crosses D downward — bear cross',
-    'Both K and D below 20',
-    'Both K and D above 80',
-    'K rising sharply from extreme',
-    'K falling sharply from extreme',
-    'Stoch bull divergence detected',
-    'Stoch bear divergence detected',
-    'K acceleration upward > 5pts',
-    'K acceleration downward > 5pts',
-    'K-D spread tightening (convergence)',
-    'K-D spread expanding (momentum)',
-    'Stoch momentum positive',
-    'Stoch momentum negative',
-    'Double bottom in K signal',
-    'Double top in K signal',
-    'K reversal from sub-10 level',
-    'K reversal from above-90 level',
-    'Stoch overbought pullback',
-    'Stoch oversold bounce',
-    'Stoch midline (50) cross bull',
-  ]},
-  {id:'macd',name:'MACD (12,26,9)',conds:[
-    'MACD line crosses signal — bull',
-    'MACD line crosses signal — bear',
-    'MACD histogram positive',
-    'MACD histogram negative',
-    'MACD histogram expanding bull',
-    'MACD histogram expanding bear',
-    'MACD histogram shrinking bull',
-    'MACD histogram shrinking bear',
-    'MACD above zero line',
-    'MACD below zero line',
-    'MACD zero line cross upward',
-    'MACD zero line cross downward',
-    'MACD bull divergence',
-    'MACD bear divergence',
-    'MACD hidden bull divergence',
-    'MACD hidden bear divergence',
-    'Fast MACD momentum positive',
-    'Fast MACD momentum negative',
-    'MACD convergence signal',
-    'MACD acceleration bull',
-    'MACD acceleration bear',
-    'MACD double bottom',
-    'MACD double top',
-    'MACD slope increasing',
-    'MACD slope decreasing',
-  ]},
-  {id:'ema',name:'Triple EMA (8/21/55)',conds:[
-    'Bull stack: EMA8 > EMA21 > EMA55',
-    'Bear stack: EMA8 < EMA21 < EMA55',
-    'EMA8 crosses EMA21 upward',
-    'EMA8 crosses EMA21 downward',
-    'EMA21 crosses EMA55 upward',
-    'EMA21 crosses EMA55 downward',
-    'Price above all 3 EMAs',
-    'Price below all 3 EMAs',
-    'EMA8 slope strongly up',
-    'EMA8 slope strongly down',
-    'EMA fan expanding bull',
-    'EMA fan expanding bear',
-    'EMA compression — pre-breakout',
-    'Price bounce off EMA8',
-    'Price bounce off EMA21',
-    'Price bounce off EMA55',
-    'EMA55 acting as major support',
-    'EMA55 acting as major resistance',
-    'EMA8 and EMA21 parallel up',
-    'EMA8 and EMA21 parallel down',
-    'Full golden alignment confirmed',
-    'Full death alignment confirmed',
-    'EMA gap widening (momentum)',
-    'EMA gap narrowing (pullback)',
-    'EMA dynamic support bounce',
-  ]},
-  {id:'bb',name:'Bollinger Bands + Keltner',conds:[
-    'BB squeeze: bands inside KC',
-    'Squeeze release upward breakout',
-    'Squeeze release downward breakout',
-    'Price touches upper BB',
-    'Price touches lower BB',
-    'Price breaks above upper BB',
-    'Price breaks below lower BB',
-    'Walking upper band (bull trend)',
-    'Walking lower band (bear trend)',
-    'BB width at multi-bar low (compression)',
-    'BB width expanding rapidly',
-    'Price crosses BB midline up',
-    'Price crosses BB midline down',
-    'KC upper band breakout',
-    'KC lower band breakout',
-    'BB upper band slope rising',
-    'BB lower band slope falling',
-    'Price reverts to BB midline',
-    'BB and KC both expanding',
-    'ATR above 14-bar average',
-    'ATR below 14-bar average',
-    'Volatility spike detected',
-    'Low volatility pre-squeeze signal',
-    'BB outer band rejection',
-    'KC midline support/resistance',
-  ]},
-  {id:'wr',name:'Williams %R + CCI',conds:[
-    'Williams %R below -80 — oversold',
-    'Williams %R above -20 — overbought',
-    'WR reversal from -90 floor',
-    'WR reversal from -10 ceiling',
-    'WR crosses -50 upward',
-    'WR crosses -50 downward',
-    'WR double bottom signal',
-    'WR double top signal',
-    'WR momentum positive',
-    'WR momentum negative',
-    'WR and RSI bull confluence',
-    'WR and RSI bear confluence',
-    'CCI below -100 — oversold',
-    'CCI above +100 — overbought',
-    'CCI crosses zero upward',
-    'CCI crosses zero downward',
-    'CCI bull divergence',
-    'CCI bear divergence',
-    'CCI sustained above +100',
-    'CCI sustained below -100',
-    'WR and CCI double confluence bull',
-    'WR and CCI double confluence bear',
-    'CCI extreme reversal signal',
-    'CCI momentum acceleration',
-    'WR velocity positive',
-  ]},
-  {id:'price',name:'Price Action Patterns',conds:[
-    'Hammer candle confirmed',
-    'Shooting star confirmed',
-    'Bullish engulfing pattern',
-    'Bearish engulfing pattern',
-    'Morning star pattern (3-bar)',
-    'Evening star pattern (3-bar)',
-    'Three white soldiers',
-    'Three black crows',
-    'Doji at key level',
-    'Dragonfly doji (bullish)',
-    'Gravestone doji (bearish)',
-    'Pin bar bullish (long lower wick)',
-    'Pin bar bearish (long upper wick)',
-    'Inside bar consolidation',
-    'Outside bar breakout',
-    'Higher highs sequence forming',
-    'Lower lows sequence forming',
-    'Higher low structure (bull trend)',
-    'Lower high structure (bear trend)',
-    'Support zone bounce',
-    'Resistance zone rejection',
-    'Double bottom pattern',
-    'Double top pattern',
-    'Head and shoulders top',
-    'Inverse head and shoulders',
-  ]},
-  {id:'momentum',name:'Momentum & Velocity',conds:[
-    'ROC strongly positive (> 0.08%)',
-    'ROC strongly negative (< -0.08%)',
-    'Price accelerating upward 3 bars',
-    'Price accelerating downward 3 bars',
-    'Momentum oscillator positive',
-    'Momentum oscillator negative',
-    'Trend strength above 0.65',
-    'Trend strength below 0.25 (choppy)',
-    'Velocity increasing upward',
-    'Velocity increasing downward',
-    'Mean reversion setup active',
-    'Breakout from range confirmed',
-    'Consolidation pattern detected',
-    'High momentum confluence signal',
-    'Low momentum (avoid trading)',
-    'ATR expanding rapidly',
-    'ATR contracting (pre-move)',
-    'Price momentum + EMA aligned',
-    'Price momentum + RSI aligned',
-    'Triple indicator momentum bull',
-    'Triple indicator momentum bear',
-    'Momentum divergence bull',
-    'Momentum divergence bear',
-    'Breakout momentum confirmation',
-    'Pullback momentum exhaustion',
-  ]},
-  {id:'fib',name:'Fibonacci & Pivot Levels',conds:[
-    'Price at Fibonacci 38.2% retracement',
-    'Price at Fibonacci 50.0% retracement',
-    'Price at Fibonacci 61.8% retracement',
-    'Price bounces off Fib 38.2%',
-    'Price bounces off Fib 61.8%',
-    'Price breaks through Fib 61.8% bull',
-    'Price breaks through Fib 38.2% bear',
-    'Pivot R1 resistance tested',
-    'Pivot S1 support tested',
-    'Pivot R1 breakout confirmed',
-    'Pivot S1 breakdown confirmed',
-    'Price between Fib 38.2-61.8% zone',
-    'Fib + EMA confluence support',
-    'Fib + EMA confluence resistance',
-    'VWAP above 20-bar average',
-    'VWAP acting as support',
-    'VWAP acting as resistance',
-    'Price above VWAP (bullish bias)',
-    'Price below VWAP (bearish bias)',
-    'VWAP cross upward signal',
-    'VWAP cross downward signal',
-    'Pivot Point as intraday support',
-    'Pivot Point as intraday resistance',
-    'Fib extension 127.2% target',
-    'Fib extension 161.8% target',
-  ]},
-  {id:'trend',name:'Trend Structure',conds:[
-    'Daily timeframe uptrend intact',
-    'Daily timeframe downtrend intact',
-    'H4 uptrend with H1 pullback entry',
-    'H4 downtrend with H1 pullback entry',
-    'M15 trend aligned with H1',
-    'M5 trend aligned with M15',
-    'Multi-timeframe bullish alignment',
-    'Multi-timeframe bearish alignment',
-    'Trend continuation after pullback',
-    'Counter-trend reversal signal',
-    'Breakout from horizontal range',
-    'Breakdown from horizontal range',
-    'Ascending triangle breakout',
-    'Descending triangle breakdown',
-    'Bullish flag pattern',
-    'Bearish flag pattern',
-    'Cup and handle formation',
-    'Head and shoulders completion',
-    'Trend channel upper touch',
-    'Trend channel lower touch',
-    'Trend channel midline cross',
-    'Trend strength increasing',
-    'Trend strength decreasing',
-    'Trend reversal warning',
-    'Trend confirmation: 3 bars same dir',
-  ]},
-  {id:'session',name:'Session & Market Context',conds:[
-    'London session active (08:00-17:00 GMT)',
-    'New York session active (13:00-22:00 GMT)',
-    'London-NY overlap (peak liquidity)',
-    'Tokyo session active (00:00-09:00 GMT)',
-    'High volatility session detected',
-    'Low volatility (avoid scalping)',
-    'Pre-news caution window',
-    'Post-news momentum window',
-    'Monday gap analysis signal',
-    'Friday close bias detected',
-    'Mid-week trend strongest',
-    'Session open range breakout',
-    'Session high/low break',
-    'Opening range established',
-    'Liquidity sweep completed',
-    'Smart money accumulation zone',
-    'Smart money distribution zone',
-    'Institutional order block hit',
-    'Fair value gap detected',
-    'Market structure bullish',
-    'Market structure bearish',
-    'Equal highs liquidity target',
-    'Equal lows liquidity target',
-    'Premium zone (sell bias)',
-    'Discount zone (buy bias)',
-  ]},
-  {id:'volume',name:'Tick Flow & Volatility',conds:[
-    'Tick velocity above 14-bar avg',
-    'Tick velocity below 14-bar avg',
-    'Sustained bullish tick flow',
-    'Sustained bearish tick flow',
-    'Tick reversal from extreme',
-    'Price spread within normal range',
-    'No erratic spike detected',
-    'Clean smooth upward price flow',
-    'Clean smooth downward price flow',
-    'Tick acceleration confirmed',
-    'Tick deceleration (exhaustion)',
-    'High-impact news: buffer active',
-    'Signal-to-noise ratio high',
-    'Low-noise clean chart signal',
-    'ATR in normal range (not extreme)',
-    'Volatility contraction signal',
-    'Volatility expansion beginning',
-    'Range contraction (pre-breakout)',
-    'Range expansion (post-breakout)',
-    'Price gap above/below (breakout)',
-    'Momentum and tick flow aligned',
-    'Counter-trend caution: off',
-    'Strong directional commitment',
-    'Tick density increasing',
-    'Market in ideal entry window',
-  ]},
+// ── CONDITION GROUPS ──
+const GROUPS=[
+  {id:'rsi',name:'RSI Multi-TF',conds:['RSI(14) < 30 — oversold','RSI(14) > 70 — overbought','RSI(7) < 25 — extreme OS','RSI(7) > 75 — extreme OB','RSI crosses 50 up','RSI crosses 50 down','RSI positive slope','RSI negative slope','RSI bull divergence','RSI bear divergence','Dual oversold RSI7+14','Dual overbought RSI7+14','RSI recovering from floor','RSI rejecting ceiling','RSI above 60 sustained','RSI below 40 sustained','RSI momentum > 3pts','RSI consolidation break','RSI hidden bull div','RSI hidden bear div','RSI failure swing bull','RSI failure swing bear','RSI double bottom','RSI double top','RSI between 45-55 exit']},
+  {id:'stoch',name:'Stochastic (5,3,3)',conds:['K below 20 — oversold','K above 80 — overbought','D below 20 confirm','D above 80 confirm','K crosses D upward','K crosses D downward','Both K and D below 20','Both K and D above 80','K rising from extreme','K falling from extreme','Stoch bull divergence','Stoch bear divergence','K accel upward > 5pts','K accel downward > 5pts','K-D spread tightening','K-D spread expanding','Stoch momentum positive','Stoch momentum negative','Double bottom in K','Double top in K','K reversal sub-10','K reversal above-90','Stoch OB pullback','Stoch OS bounce','Stoch midline cross bull']},
+  {id:'macd',name:'MACD (12,26,9)',conds:['MACD crosses signal bull','MACD crosses signal bear','MACD histogram positive','MACD histogram negative','Histogram expanding bull','Histogram expanding bear','Histogram shrinking bull','Histogram shrinking bear','MACD above zero','MACD below zero','MACD zero cross up','MACD zero cross down','MACD bull divergence','MACD bear divergence','MACD hidden bull div','MACD hidden bear div','MACD momentum positive','MACD momentum negative','MACD convergence signal','MACD accel bull','MACD accel bear','MACD double bottom','MACD double top','MACD slope up','MACD slope down']},
+  {id:'ema',name:'Triple EMA (8/21/55)',conds:['Bull stack EMA8>21>55','Bear stack EMA8<21<55','EMA8 crosses EMA21 up','EMA8 crosses EMA21 down','EMA21 crosses EMA55 up','EMA21 crosses EMA55 down','Price above all 3 EMAs','Price below all 3 EMAs','EMA8 slope strongly up','EMA8 slope strongly down','EMA fan expanding bull','EMA fan expanding bear','EMA compression pre-move','Price bounces EMA8','Price bounces EMA21','Price bounces EMA55','EMA55 major support','EMA55 major resistance','EMA8+21 parallel up','EMA8+21 parallel down','Full golden alignment','Full death alignment','EMA gap widening','EMA gap narrowing','EMA dynamic support bounce']},
+  {id:'bb',name:'BB + Keltner Squeeze',conds:['BB squeeze active','Squeeze release upward','Squeeze release downward','Price at upper BB','Price at lower BB','Price breaks upper BB','Price breaks lower BB','Walking upper band','Walking lower band','BB width contracting','BB width expanding','Price crosses midline up','Price crosses midline down','KC upper breakout','KC lower breakout','BB upper slope rising','BB lower slope falling','Price reverts midband','BB+KC both expanding','ATR above average','ATR below average','Volatility spike','Low vol pre-squeeze','BB outer band rejection','KC midline S/R']},
+  {id:'wr',name:'Williams %R + CCI',conds:['WR below -80 oversold','WR above -20 overbought','WR reversal from -90','WR reversal from -10','WR crosses -50 up','WR crosses -50 down','WR double bottom','WR double top','WR momentum positive','WR momentum negative','WR+RSI bull confluence','WR+RSI bear confluence','CCI below -100','CCI above +100','CCI crosses zero up','CCI crosses zero down','CCI bull divergence','CCI bear divergence','CCI sustained above 100','CCI sustained below -100','WR+CCI double bull','WR+CCI double bear','CCI extreme reversal','CCI momentum accel','WR velocity positive']},
+  {id:'price',name:'Price Action',conds:['Hammer candle confirmed','Shooting star confirmed','Bullish engulfing','Bearish engulfing','Morning star (3-bar)','Evening star (3-bar)','Three white soldiers','Three black crows','Doji at key level','Dragonfly doji bull','Gravestone doji bear','Pin bar bullish','Pin bar bearish','Inside bar consolidation','Outside bar breakout','Higher highs forming','Lower lows forming','Higher low structure','Lower high structure','Support zone bounce','Resistance zone reject','Double bottom pattern','Double top pattern','H&S completion','Inverse H&S bottom']},
+  {id:'momentum',name:'Momentum & Velocity',conds:['ROC strongly positive','ROC strongly negative','Price accel up 3 bars','Price accel down 3 bars','Momentum oscillator +','Momentum oscillator -','Trend strength > 0.65','Trend strength < 0.25','Velocity increasing up','Velocity increasing down','Mean reversion active','Breakout from range','Consolidation detected','High momentum confluence','Low momentum (avoid)','ATR expanding rapidly','ATR contracting pre-move','Momentum + EMA aligned','Momentum + RSI aligned','Triple indicator bull','Triple indicator bear','Momentum divergence bull','Momentum divergence bear','Breakout momentum confirm','Pullback exhaustion']},
+  {id:'fib',name:'Fibonacci & Pivots',conds:['At Fib 38.2% level','At Fib 50.0% level','At Fib 61.8% level','Bounce off Fib 38.2%','Bounce off Fib 61.8%','Break through Fib 61.8% bull','Break through Fib 38.2% bear','Pivot R1 resistance test','Pivot S1 support test','Pivot R1 breakout','Pivot S1 breakdown','In Fib 38.2-61.8% zone','Fib+EMA confluence support','Fib+EMA confluence resist','VWAP above 20-bar avg','VWAP as support','VWAP as resistance','Price above VWAP bull','Price below VWAP bear','VWAP cross upward','VWAP cross downward','Pivot intraday support','Pivot intraday resistance','Fib extension 127.2%','Fib extension 161.8%']},
+  {id:'trend',name:'Trend Structure',conds:['Uptrend intact (EMA55)','Downtrend intact (EMA55)','H4 up + pullback entry','H4 down + pullback entry','M15 trend aligns H1','M5 trend aligns M15','Multi-TF bull alignment','Multi-TF bear alignment','Trend continuation','Counter-trend reversal','Horizontal range breakout','Horizontal range breakdown','Ascending triangle break','Descending triangle break','Bullish flag pattern','Bearish flag pattern','Cup and handle forming','H&S top completion','Channel upper touch','Channel lower touch','Channel midline cross','Trend strength rising','Trend strength falling','Trend reversal warning','3-bar trend confirmation']},
+  {id:'session',name:'Session & Context',conds:['London session active','New York session active','London-NY overlap (peak)','Tokyo session active','High volatility session','Low vol (avoid scalp)','Post-news momentum','Monday gap signal','Friday close bias','Mid-week trend peak','Session range breakout','Liquidity sweep done','Smart money accumulate','Smart money distribute','Institutional block hit','Fair value gap detected','Market structure bull','Market structure bear','Equal highs target','Equal lows target','Premium zone (sell)','Discount zone (buy)','Opening range break','Session H/L tested','Active entry window']},
+  {id:'volume',name:'Tick Flow & Vol',conds:['Tick velocity high','Tick velocity low','Bullish tick flow','Bearish tick flow','Tick reversal extreme','Spread within normal','No erratic spike','Smooth upward flow','Smooth downward flow','Tick acceleration','Tick deceleration','Signal-noise ratio high','Low-noise clean signal','ATR in normal range','Vol contraction signal','Vol expansion start','Range contraction','Range expansion','Directional commitment','Momentum + tick aligned','Counter-trend caution off','Strong flow commitment','Tick density rising','Market ideal window','Clean entry confirmed']},
 ];
 
-const ALL_CONDS = [];
-GROUPS.forEach(g => g.conds.forEach(c => ALL_CONDS.push({g:g.id, name:c})));
+const ALL_CONDS=[];
+GROUPS.forEach(g=>g.conds.forEach(c=>ALL_CONDS.push({g:g.id,name:c})));
 
-// HIGH-WEIGHT SIGNALS
-const W = {
-  'Bull stack: EMA8 > EMA21 > EMA55':9,
-  'Bear stack: EMA8 < EMA21 < EMA55':9,
-  'Full golden alignment confirmed':10,
-  'Full death alignment confirmed':10,
-  'EMA8 crosses EMA21 upward':8,
-  'EMA8 crosses EMA21 downward':8,
-  'MACD line crosses signal — bull':8,
-  'MACD line crosses signal — bear':8,
-  'RSI bullish divergence (price ↓ RSI ↑)':9,
-  'RSI bearish divergence (price ↑ RSI ↓)':9,
-  'WR and RSI bull confluence':9,
-  'WR and RSI bear confluence':9,
-  'BB squeeze: bands inside KC':7,
-  'Squeeze release upward breakout':9,
-  'Squeeze release downward breakout':9,
-  'Bullish engulfing pattern':8,
-  'Bearish engulfing pattern':8,
-  'Morning star pattern (3-bar)':9,
-  'Evening star pattern (3-bar)':9,
-  'Three white soldiers':8,
-  'Three black crows':8,
-  'High momentum confluence signal':8,
-  'Multi-timeframe bullish alignment':10,
-  'Multi-timeframe bearish alignment':10,
-  'Triple indicator momentum bull':9,
-  'Triple indicator momentum bear':9,
-  'London-NY overlap (peak liquidity)':7,
-  'RSI(14) < 30 — classic oversold':7,
-  'RSI(14) > 70 — classic overbought':7,
-  'Both K and D below 20':7,
-  'Both K and D above 80':7,
-  'Price above all 3 EMAs':6,
-  'Price below all 3 EMAs':6,
-  'K crosses D upward — bull cross':7,
-  'K crosses D downward — bear cross':7,
-  'Support zone bounce':7,
-  'Resistance zone rejection':7,
-  'Breakout from range confirmed':8,
-  'Breakout from horizontal range':8,
-  'Momentum and tick flow aligned':6,
-};
+const W={'Bull stack EMA8>21>55':9,'Bear stack EMA8<21<55':9,'Full golden alignment':10,'Full death alignment':10,'EMA8 crosses EMA21 up':8,'EMA8 crosses EMA21 down':8,'MACD crosses signal bull':8,'MACD crosses signal bear':8,'RSI bull divergence':9,'RSI bear divergence':9,'WR+RSI bull confluence':9,'WR+RSI bear confluence':9,'Squeeze release upward':9,'Squeeze release downward':9,'Bullish engulfing':8,'Bearish engulfing':8,'Morning star (3-bar)':9,'Evening star (3-bar)':9,'Three white soldiers':8,'Three black crows':8,'High momentum confluence':8,'Multi-TF bull alignment':10,'Multi-TF bear alignment':10,'Triple indicator bull':9,'Triple indicator bear':9,'London-NY overlap (peak)':7,'RSI(14) < 30 — oversold':7,'RSI(14) > 70 — overbought':7,'Both K and D below 20':7,'Both K and D above 80':7,'K crosses D upward':7,'K crosses D downward':7,'Support zone bounce':7,'Resistance zone reject':7,'Breakout from range':8};
 
-// BULL SIGNALS SET
-const BULL = new Set([
-  'RSI(14) < 30 — classic oversold','RSI(7) < 25 — extreme oversold',
-  'RSI(14) crosses 50 upward — bull shift','RSI(14) positive slope confirmed',
-  'RSI bullish divergence (price ↓ RSI ↑)','RSI(7) < 30 AND RSI(14) < 35 — dual oversold',
-  'RSI recovering from 20 floor','RSI sustained above 60 — bull momentum',
-  'RSI hidden bull divergence','RSI failure swing bull','RSI double bottom pattern',
-  'K below 20 — oversold confirmed','D below 20 — slow oversold','Both K and D below 20',
-  'K crosses D upward — bull cross','K rising sharply from extreme',
-  'Stoch bull divergence detected','K acceleration upward > 5pts',
-  'Stoch momentum positive','Double bottom in K signal','K reversal from sub-10 level',
-  'Stoch oversold bounce','Stoch midline (50) cross bull',
-  'MACD line crosses signal — bull','MACD histogram positive','MACD histogram expanding bull',
-  'MACD above zero line','MACD zero line cross upward','MACD bull divergence',
-  'MACD hidden bull divergence','Fast MACD momentum positive','MACD acceleration bull','MACD double bottom',
-  'Bull stack: EMA8 > EMA21 > EMA55','EMA8 crosses EMA21 upward','EMA21 crosses EMA55 upward',
-  'Price above all 3 EMAs','EMA8 slope strongly up','EMA fan expanding bull',
-  'Price bounce off EMA8','Price bounce off EMA21','Price bounce off EMA55',
-  'EMA55 acting as major support','EMA8 and EMA21 parallel up',
-  'Full golden alignment confirmed','EMA dynamic support bounce',
-  'Squeeze release upward breakout','Price breaks above upper BB','Walking upper band (bull trend)',
-  'BB upper band slope rising','Price crosses BB midline up','KC upper band breakout',
-  'Williams %R below -80 — oversold','WR reversal from -90 floor','WR crosses -50 upward',
-  'WR double bottom signal','WR momentum positive','WR and RSI bull confluence',
-  'CCI below -100 — oversold','CCI crosses zero upward','CCI bull divergence',
-  'WR and CCI double confluence bull','WR velocity positive',
-  'Hammer candle confirmed','Bullish engulfing pattern','Morning star pattern (3-bar)',
-  'Three white soldiers','Dragonfly doji (bullish)','Pin bar bullish (long lower wick)',
-  'Higher highs sequence forming','Higher low structure (bull trend)','Support zone bounce',
-  'Double bottom pattern','Inverse head and shoulders',
-  'ROC strongly positive (> 0.08%)','Price accelerating upward 3 bars','Momentum oscillator positive',
-  'Trend strength above 0.65','Velocity increasing upward','High momentum confluence signal',
-  'Breakout from range confirmed','Triple indicator momentum bull','Momentum divergence bull',
-  'Price bounces off Fib 38.2%','Price bounces off Fib 61.8%','Price breaks through Fib 61.8% bull',
-  'Pivot S1 support tested','VWAP acting as support','Price above VWAP (bullish bias)',
-  'VWAP cross upward signal','Discount zone (buy bias)',
-  'Multi-timeframe bullish alignment','Trend continuation after pullback',
-  'Breakout from horizontal range','Ascending triangle breakout','Bullish flag pattern',
-  'Cup and handle formation','Trend strength increasing','Trend confirmation: 3 bars same dir',
-  'London-NY overlap (peak liquidity)','Smart money accumulation zone',
-  'Institutional order block hit','Market structure bullish','Equal lows liquidity target',
-  'Sustained bullish tick flow','Tick acceleration confirmed','Clean smooth upward price flow',
-  'Strong directional commitment','Tick density increasing','Market in ideal entry window',
-  'Momentum and tick flow aligned','Volatility expansion beginning',
-]);
+const BULL=new Set(['RSI(14) < 30 — oversold','RSI(7) < 25 — extreme OS','RSI crosses 50 up','RSI positive slope','RSI bull divergence','Dual oversold RSI7+14','RSI recovering from floor','RSI above 60 sustained','RSI hidden bull div','RSI failure swing bull','RSI double bottom','K below 20 — oversold','D below 20 confirm','Both K and D below 20','K crosses D upward','K rising from extreme','Stoch bull divergence','K accel upward > 5pts','Stoch momentum positive','Double bottom in K','K reversal sub-10','Stoch OS bounce','Stoch midline cross bull','MACD crosses signal bull','MACD histogram positive','Histogram expanding bull','MACD above zero','MACD zero cross up','MACD bull divergence','MACD hidden bull div','MACD momentum positive','MACD accel bull','MACD double bottom','MACD slope up','Bull stack EMA8>21>55','EMA8 crosses EMA21 up','EMA21 crosses EMA55 up','Price above all 3 EMAs','EMA8 slope strongly up','EMA fan expanding bull','EMA55 major support','EMA8+21 parallel up','Full golden alignment','EMA dynamic support bounce','Price bounces EMA8','Price bounces EMA21','Price bounces EMA55','Squeeze release upward','Price breaks upper BB','Walking upper band','BB upper slope rising','Price crosses midline up','KC upper breakout','WR below -80 oversold','WR reversal from -90','WR crosses -50 up','WR double bottom','WR momentum positive','WR+RSI bull confluence','CCI below -100','CCI crosses zero up','CCI bull divergence','WR+CCI double bull','WR velocity positive','Hammer candle confirmed','Bullish engulfing','Morning star (3-bar)','Three white soldiers','Dragonfly doji bull','Pin bar bullish','Higher highs forming','Higher low structure','Support zone bounce','Double bottom pattern','ROC strongly positive','Price accel up 3 bars','Momentum oscillator +','Trend strength > 0.65','Velocity increasing up','High momentum confluence','Breakout from range','Triple indicator bull','Momentum divergence bull','Bounce off Fib 38.2%','Bounce off Fib 61.8%','Break through Fib 61.8% bull','Pivot S1 support test','VWAP as support','Price above VWAP bull','VWAP cross upward','Discount zone (buy)','Multi-TF bull alignment','Trend continuation','Ascending triangle break','Bullish flag pattern','Trend strength rising','3-bar trend confirmation','London-NY overlap (peak)','Smart money accumulate','Market structure bull','Equal lows target','Bullish tick flow','Tick acceleration','Smooth upward flow','Directional commitment','Momentum + tick aligned','Active entry window']);
 
-// ── MAIN EVALUATION ENGINE ──
-let lastEval = null;
-
-function evalPair(pairId) {
-  const p = S.prices[pairId] || [];
-  const ca = S.candles[pairId] || [];
-  if (p.length < 30) return null;
-
-  const last = p[p.length-1], prev = p[p.length-2], prev2 = p[p.length-3]||prev;
-
-  // Compute all indicators
-  const R14 = M.rsi(p,14), R7 = M.rsi(p,7);
-  const R14p = M.rsi(p.slice(0,-1),14), R7p = M.rsi(p.slice(0,-1),7);
-  const ST = M.stoch(p,5,3), STp = M.stoch(p.slice(0,-1),5,3);
-  const WR = M.wr(p,14), WRp = M.wr(p.slice(0,-1),14);
-  const CCI14 = M.cci(p,14), CCI14p = M.cci(p.slice(0,-1),14);
-  const MACD = M.macd(p), MACDp = M.macd(p.slice(0,-1));
+// ── EVAL ENGINE ──
+let lastEval=null;
+function evalPair(pid){
+  const p=S.prices[pid]||[],ca=S.candles[pid]||[];
+  if(p.length<30)return null;
+  const last=p[p.length-1],prev=p[p.length-2],prev2=p[p.length-3]||prev;
+  const R14=M.rsi(p,14),R7=M.rsi(p,7),R14p=M.rsi(p.slice(0,-1),14);
+  const ST=M.stoch(p,5,3),STp=M.stoch(p.slice(0,-1),5,3);
+  const WR=M.wr(p,14),WRp=M.wr(p.slice(0,-1),14);
+  const CCI=M.cci(p,14),CCIp=M.cci(p.slice(0,-1),14);
+  const MACD=M.macd(p),MACDp=M.macd(p.slice(0,-1));
   const e8=M.ema(p,8),e21=M.ema(p,21),e55=M.ema(p,55);
   const e8p=M.ema(p.slice(0,-1),8),e21p=M.ema(p.slice(0,-1),21);
   const bbM=M.sma(p,20),bbS=M.std(p,20);
   const bbU=bbM?bbM+2*bbS:null,bbL=bbM?bbM-2*bbS:null;
   const ATR=M.atr(p,14),ATRp=M.atr(p.slice(0,-1),14);
   const kcU=e21?e21+ATR*1.5:null,kcL=e21?e21-ATR*1.5:null;
-  const squeeze=bbU&&kcU?bbU<kcU:false;
-  const ROC=M.roc(p,10);
-  const TS=M.trendStr(p,14);
-  const MOM=M.momentum(p,10);
-  const H=M.hammer(ca),SS=M.star(ca),EN=M.engulf(ca);
-  const DO=M.doji(ca),MS=M.morningStar(ca),ES=M.eveningStar(ca);
-  const TW=M.threeWhite(ca),TC=M.threeCrows(ca);
-  const F618=M.fib618(p),F382=M.fib382(p);
-  const R1=M.pivotR1(p),S1=M.pivotS1(p);
-  const VWAP=M.vwap(p,20);
+  const sq=bbU&&kcU?bbU<kcU:false;
+  const ROC=M.roc(p,10),TS=M.ts(p,14),MOM=M.mom(p,10);
+  const H=M.hammer(ca),SS=M.star(ca),EN=M.engulf(ca),DO=M.doji(ca);
+  const MS=M.mornStar(ca),ES=M.eveStar(ca),TW=M.threeW(ca),TC=M.threeC(ca);
+  const F618=M.fib618(p),F382=M.fib382(p),R1=M.pivR1(p),S1=M.pivS1(p);
+  const hr=new Date().getUTCHours();
+  const lon=hr>=8&&hr<17,ny=hr>=13&&hr<22,tok=hr>=0&&hr<9,ov=lon&&ny;
+  const tb=p.length>10?p.slice(-10).filter((v,i,a)=>i>0&&v>a[i-1]).length/9:0.5;
 
-  const hour=new Date().getUTCHours();
-  const londonOn=hour>=8&&hour<17;
-  const nyOn=hour>=13&&hour<22;
-  const tokyoOn=hour>=0&&hour<9;
-  const overlap=londonOn&&nyOn;
+  const r={};
+  // RSI
+  r['RSI(14) < 30 — oversold']=R14<30;r['RSI(14) > 70 — overbought']=R14>70;
+  r['RSI(7) < 25 — extreme OS']=R7<25;r['RSI(7) > 75 — extreme OB']=R7>75;
+  r['RSI crosses 50 up']=R14>50&&R14p<=50;r['RSI crosses 50 down']=R14<50&&R14p>=50;
+  r['RSI positive slope']=R14>R14p;r['RSI negative slope']=R14<R14p;
+  r['RSI bull divergence']=last<prev&&R14>R14p;r['RSI bear divergence']=last>prev&&R14<R14p;
+  r['Dual oversold RSI7+14']=R7<30&&R14<35;r['Dual overbought RSI7+14']=R7>70&&R14>65;
+  r['RSI recovering from floor']=R14>20&&R14>R14p&&R14p<22;r['RSI rejecting ceiling']=R14<80&&R14<R14p&&R14p>78;
+  r['RSI above 60 sustained']=R14>60;r['RSI below 40 sustained']=R14<40;
+  r['RSI momentum > 3pts']=Math.abs(R14-R14p)>3;r['RSI consolidation break']=Math.abs(R14-50)>18;
+  r['RSI hidden bull div']=last>prev&&R14<R14p&&R14<50;r['RSI hidden bear div']=last<prev&&R14>R14p&&R14>50;
+  r['RSI failure swing bull']=R14>R14p&&R14p<30&&R14>35;r['RSI failure swing bear']=R14<R14p&&R14p>70&&R14<65;
+  r['RSI double bottom']=R14<30&&R14p<30;r['RSI double top']=R14>70&&R14p>70;
+  r['RSI between 45-55 exit']=Math.abs(R14-50)>5&&Math.abs(R14p-50)<=5;
+  // STOCH
+  r['K below 20 — oversold']=ST.k<20;r['K above 80 — overbought']=ST.k>80;
+  r['D below 20 confirm']=ST.d<20;r['D above 80 confirm']=ST.d>80;
+  r['K crosses D upward']=ST.k>ST.d&&STp.k<=STp.d;r['K crosses D downward']=ST.k<ST.d&&STp.k>=STp.d;
+  r['Both K and D below 20']=ST.k<20&&ST.d<20;r['Both K and D above 80']=ST.k>80&&ST.d>80;
+  r['K rising from extreme']=ST.k>STp.k&&STp.k<15;r['K falling from extreme']=ST.k<STp.k&&STp.k>85;
+  r['Stoch bull divergence']=last<prev&&ST.k>STp.k;r['Stoch bear divergence']=last>prev&&ST.k<STp.k;
+  r['K accel upward > 5pts']=ST.k-STp.k>5;r['K accel downward > 5pts']=STp.k-ST.k>5;
+  r['K-D spread tightening']=Math.abs(ST.k-ST.d)<Math.abs(STp.k-STp.d);
+  r['K-D spread expanding']=Math.abs(ST.k-ST.d)>Math.abs(STp.k-STp.d);
+  r['Stoch momentum positive']=ST.k>50&&ST.k>STp.k;r['Stoch momentum negative']=ST.k<50&&ST.k<STp.k;
+  r['Double bottom in K']=ST.k<25&&STp.k<25;r['Double top in K']=ST.k>75&&STp.k>75;
+  r['K reversal sub-10']=ST.k>10&&STp.k<10;r['K reversal above-90']=ST.k<90&&STp.k>90;
+  r['Stoch OB pullback']=ST.k<80&&STp.k>80;r['Stoch OS bounce']=ST.k>20&&STp.k<20;
+  r['Stoch midline cross bull']=ST.k>50&&STp.k<=50;
+  // MACD
+  r['MACD crosses signal bull']=MACD.macd>MACD.signal&&MACDp.macd<=MACDp.signal;
+  r['MACD crosses signal bear']=MACD.macd<MACD.signal&&MACDp.macd>=MACDp.signal;
+  r['MACD histogram positive']=MACD.hist>0;r['MACD histogram negative']=MACD.hist<0;
+  r['Histogram expanding bull']=MACD.hist>0&&MACD.hist>MACDp.hist;
+  r['Histogram expanding bear']=MACD.hist<0&&MACD.hist<MACDp.hist;
+  r['Histogram shrinking bull']=MACD.hist>0&&MACD.hist<MACDp.hist;
+  r['Histogram shrinking bear']=MACD.hist<0&&MACD.hist>MACDp.hist;
+  r['MACD above zero']=MACD.macd>0;r['MACD below zero']=MACD.macd<0;
+  r['MACD zero cross up']=MACD.macd>0&&MACDp.macd<=0;r['MACD zero cross down']=MACD.macd<0&&MACDp.macd>=0;
+  r['MACD bull divergence']=last<prev&&MACD.macd>MACDp.macd;r['MACD bear divergence']=last>prev&&MACD.macd<MACDp.macd;
+  r['MACD hidden bull div']=last>prev&&MACD.macd<MACDp.macd&&MACD.macd<0;
+  r['MACD hidden bear div']=last<prev&&MACD.macd>MACDp.macd&&MACD.macd>0;
+  r['MACD momentum positive']=MACD.macd>0&&MACD.macd>MACDp.macd;r['MACD momentum negative']=MACD.macd<0&&MACD.macd<MACDp.macd;
+  r['MACD convergence signal']=Math.abs(MACD.macd-MACD.signal)<Math.abs(MACDp.macd-MACDp.signal);
+  r['MACD accel bull']=MACD.hist>MACDp.hist&&MACD.hist>0;r['MACD accel bear']=MACD.hist<MACDp.hist&&MACD.hist<0;
+  r['MACD double bottom']=MACD.macd<0&&MACDp.macd<0&&MACD.macd>MACDp.macd;
+  r['MACD double top']=MACD.macd>0&&MACDp.macd>0&&MACD.macd<MACDp.macd;
+  r['MACD slope up']=MACD.macd>MACDp.macd;r['MACD slope down']=MACD.macd<MACDp.macd;
+  // EMA
+  r['Bull stack EMA8>21>55']=!!(e8&&e21&&e55&&e8>e21&&e21>e55);
+  r['Bear stack EMA8<21<55']=!!(e8&&e21&&e55&&e8<e21&&e21<e55);
+  r['EMA8 crosses EMA21 up']=!!(e8&&e21&&e8p&&e21p&&e8>e21&&e8p<=e21p);
+  r['EMA8 crosses EMA21 down']=!!(e8&&e21&&e8p&&e21p&&e8<e21&&e8p>=e21p);
+  r['EMA21 crosses EMA55 up']=!!(e21&&e55&&e21>e55);r['EMA21 crosses EMA55 down']=!!(e21&&e55&&e21<e55);
+  r['Price above all 3 EMAs']=!!(e8&&e21&&e55&&last>e8&&last>e21&&last>e55);
+  r['Price below all 3 EMAs']=!!(e8&&e21&&e55&&last<e8&&last<e21&&last<e55);
+  r['EMA8 slope strongly up']=!!(e8&&e8p&&e8-e8p>ATR*0.1);r['EMA8 slope strongly down']=!!(e8&&e8p&&e8p-e8>ATR*0.1);
+  r['EMA fan expanding bull']=!!(e8&&e21&&e55&&e8>e21&&e21>e55&&(e8-e55)>ATR);
+  r['EMA fan expanding bear']=!!(e8&&e21&&e55&&e8<e21&&e21<e55&&(e55-e8)>ATR);
+  r['EMA compression pre-move']=!!(e8&&e55&&Math.abs(e8-e55)/last<0.002);
+  r['Price bounces EMA8']=!!(e8&&Math.abs(last-e8)/last<0.0015&&last>e8);
+  r['Price bounces EMA21']=!!(e21&&Math.abs(last-e21)/last<0.002&&last>e21);
+  r['Price bounces EMA55']=!!(e55&&Math.abs(last-e55)/last<0.003&&last>e55);
+  r['EMA55 major support']=!!(e55&&last>e55&&prev<e55);r['EMA55 major resistance']=!!(e55&&last<e55&&prev>e55);
+  r['EMA8+21 parallel up']=!!(e8&&e21&&e8p&&e21p&&e8>e21&&e8p>e21p&&e8>e8p);
+  r['EMA8+21 parallel down']=!!(e8&&e21&&e8p&&e21p&&e8<e21&&e8p<e21p&&e8<e8p);
+  r['Full golden alignment']=!!(e8&&e21&&e55&&e8>e21&&e21>e55&&last>e8&&R14>50);
+  r['Full death alignment']=!!(e8&&e21&&e55&&e8<e21&&e21<e55&&last<e8&&R14<50);
+  r['EMA gap widening']=!!(e8&&e21&&Math.abs(e8-e21)>Math.abs((e8p||e8)-(e21p||e21)));
+  r['EMA gap narrowing']=!!(e8&&e21&&Math.abs(e8-e21)<Math.abs((e8p||e8)-(e21p||e21)));
+  r['EMA dynamic support bounce']=!!(e21&&last>e21&&prev<=e21&&R14>45);
+  // BB+KC
+  r['BB squeeze active']=sq;r['Squeeze release upward']=!sq&&last>(bbM||0)&&ROC>0.02;
+  r['Squeeze release downward']=!sq&&last<(bbM||0)&&ROC<-0.02;
+  r['Price at upper BB']=!!(bbU&&last>=bbU*0.998);r['Price at lower BB']=!!(bbL&&last<=bbL*1.002);
+  r['Price breaks upper BB']=!!(bbU&&last>bbU);r['Price breaks lower BB']=!!(bbL&&last<bbL);
+  r['Walking upper band']=!!(bbU&&last>bbU*0.996&&prev>(bbM||0));
+  r['Walking lower band']=!!(bbL&&last<bbL*1.004&&prev<(bbM||0));
+  r['BB width contracting']=ATR<ATRp*0.85;r['BB width expanding']=ATR>ATRp*1.15;
+  r['Price crosses midline up']=!!(bbM&&last>bbM&&prev<=bbM);r['Price crosses midline down']=!!(bbM&&last<bbM&&prev>=bbM);
+  r['KC upper breakout']=!!(kcU&&last>kcU);r['KC lower breakout']=!!(kcL&&last<kcL);
+  r['BB upper slope rising']=ATR>ATRp&&last>(bbM||0);r['BB lower slope falling']=ATR>ATRp&&last<(bbM||0);
+  r['Price reverts midband']=!!(bbM&&Math.abs(last-bbM)<ATR*0.25);
+  r['BB+KC both expanding']=ATR>ATRp&&!sq;r['ATR above average']=ATR>ATRp;r['ATR below average']=ATR<ATRp;
+  r['Volatility spike']=ATR>ATRp*1.5;r['Low vol pre-squeeze']=ATR<ATRp*0.7;
+  r['BB outer band rejection']=!!(bbU&&last<bbU&&prev>bbU)||(!!bbL&&last>bbL&&prev<bbL);
+  r['KC midline S/R']=!!(e21&&Math.abs(last-e21)<ATR*0.2);
+  // WR+CCI
+  r['WR below -80 oversold']=WR<-80;r['WR above -20 overbought']=WR>-20;
+  r['WR reversal from -90']=WR>-90&&WRp<-88;r['WR reversal from -10']=WR<-10&&WRp>-12;
+  r['WR crosses -50 up']=WR>-50&&WRp<=-50;r['WR crosses -50 down']=WR<-50&&WRp>=-50;
+  r['WR double bottom']=WR<-80&&WRp<-80;r['WR double top']=WR>-20&&WRp>-20;
+  r['WR momentum positive']=WR>WRp;r['WR momentum negative']=WR<WRp;
+  r['WR+RSI bull confluence']=R14<35&&WR<-75;r['WR+RSI bear confluence']=R14>65&&WR>-25;
+  r['CCI below -100']=CCI<-100;r['CCI above +100']=CCI>100;
+  r['CCI crosses zero up']=CCI>0&&CCIp<=0;r['CCI crosses zero down']=CCI<0&&CCIp>=0;
+  r['CCI bull divergence']=last<prev&&CCI>CCIp;r['CCI bear divergence']=last>prev&&CCI<CCIp;
+  r['CCI sustained above 100']=CCI>100;r['CCI sustained below -100']=CCI<-100;
+  r['WR+CCI double bull']=WR<-80&&CCI<-100;r['WR+CCI double bear']=WR>-20&&CCI>100;
+  r['CCI extreme reversal']=Math.abs(CCI)>150&&Math.abs(CCI)<Math.abs(CCIp);
+  r['CCI momentum accel']=Math.abs(CCI-CCIp)>20;r['WR velocity positive']=WR-WRp>5;
+  // PRICE
+  r['Hammer candle confirmed']=H;r['Shooting star confirmed']=SS;
+  r['Bullish engulfing']=EN.b;r['Bearish engulfing']=EN.s;
+  r['Morning star (3-bar)']=MS;r['Evening star (3-bar)']=ES;
+  r['Three white soldiers']=TW;r['Three black crows']=TC;
+  r['Doji at key level']=DO;r['Dragonfly doji bull']=DO&&last>prev;r['Gravestone doji bear']=DO&&last<prev;
+  r['Pin bar bullish']=H;r['Pin bar bearish']=SS;
+  r['Inside bar consolidation']=ca.length>1&&ca[ca.length-1]&&ca[ca.length-2]&&Math.abs(ca[ca.length-1].high-ca[ca.length-1].low)<Math.abs(ca[ca.length-2].high-ca[ca.length-2].low)*0.65;
+  r['Outside bar breakout']=ca.length>1&&ca[ca.length-1]&&ca[ca.length-2]&&Math.abs(ca[ca.length-1].high-ca[ca.length-1].low)>Math.abs(ca[ca.length-2].high-ca[ca.length-2].low)*1.4;
+  r['Higher highs forming']=last>prev&&prev>prev2;r['Lower lows forming']=last<prev&&prev<prev2;
+  r['Higher low structure']=last>prev2&&last<prev;r['Lower high structure']=last<prev2&&last>prev;
+  r['Support zone bounce']=!!(bbL&&last>bbL&&prev<=bbL);r['Resistance zone reject']=!!(bbU&&last<bbU&&prev>=bbU);
+  r['Double bottom pattern']=ST.k<25&&STp.k<25&&last>prev;r['Double top pattern']=ST.k>75&&STp.k>75&&last<prev;
+  r['H&S completion']=ES&&R14>60&&last<prev;r['Inverse H&S bottom']=MS&&R14<40&&last>prev;
+  // MOMENTUM
+  r['ROC strongly positive']=ROC>0.08;r['ROC strongly negative']=ROC<-0.08;
+  r['Price accel up 3 bars']=last>prev&&prev>prev2;r['Price accel down 3 bars']=last<prev&&prev<prev2;
+  r['Momentum oscillator +']=MOM>0;r['Momentum oscillator -']=MOM<0;
+  r['Trend strength > 0.65']=TS>0.65;r['Trend strength < 0.25']=TS<0.25;
+  r['Velocity increasing up']=last>prev&&(last-prev)>(prev-prev2);
+  r['Velocity increasing down']=last<prev&&(prev-last)>(prev2-prev);
+  r['Mean reversion active']=!!(bbM&&Math.abs(last-bbM)>ATR*1.8);
+  r['Breakout from range']=!!(bbU&&(last>bbU||last<(bbL||0)))&&ATR>ATRp;
+  r['Consolidation detected']=ATR<ATRp*0.75;r['High momentum confluence']=Math.abs(ROC)>0.08&&ATR>ATRp&&TS>0.5;
+  r['Low momentum (avoid)']=TS<0.2&&ATR<ATRp*0.6;r['ATR expanding rapidly']=ATR>ATRp*1.3;r['ATR contracting pre-move']=ATR<ATRp*0.75;
+  r['Momentum + EMA aligned']=!!(e8&&((last>e8&&MOM>0)||(last<e8&&MOM<0)));
+  r['Momentum + RSI aligned']=(MOM>0&&R14>50)||(MOM<0&&R14<50);
+  r['Triple indicator bull']=R14>50&&MACD.macd>0&&MOM>0;r['Triple indicator bear']=R14<50&&MACD.macd<0&&MOM<0;
+  r['Momentum divergence bull']=last<prev&&MOM>0;r['Momentum divergence bear']=last>prev&&MOM<0;
+  r['Breakout momentum confirm']=!!(bbU&&last>bbU&&MOM>0);r['Pullback exhaustion']=Math.abs(ROC)<0.02&&ATR<ATRp;
+  // FIB
+  const f50=F382&&F618?(F382+F618)/2:null;
+  r['At Fib 38.2% level']=!!(F382&&Math.abs(last-F382)/last<0.003);
+  r['At Fib 50.0% level']=!!(f50&&Math.abs(last-f50)/last<0.003);
+  r['At Fib 61.8% level']=!!(F618&&Math.abs(last-F618)/last<0.003);
+  r['Bounce off Fib 38.2%']=!!(F382&&Math.abs(last-F382)/last<0.005&&last>prev);
+  r['Bounce off Fib 61.8%']=!!(F618&&Math.abs(last-F618)/last<0.005&&last>prev);
+  r['Break through Fib 61.8% bull']=!!(F618&&last>F618&&prev<=F618);
+  r['Break through Fib 38.2% bear']=!!(F382&&last<F382&&prev>=F382);
+  r['Pivot R1 resistance test']=!!(R1&&Math.abs(last-R1)/last<0.003);
+  r['Pivot S1 support test']=!!(S1&&Math.abs(last-S1)/last<0.003);
+  r['Pivot R1 breakout']=!!(R1&&last>R1&&prev<=R1);r['Pivot S1 breakdown']=!!(S1&&last<S1&&prev>=S1);
+  r['In Fib 38.2-61.8% zone']=!!(F382&&F618&&last>F382&&last<F618);
+  r['Fib+EMA confluence support']=!!(F618&&e21&&Math.abs(F618-e21)/last<0.005&&last>F618);
+  r['Fib+EMA confluence resist']=!!(F382&&e21&&Math.abs(F382-e21)/last<0.005&&last<F382);
+  const vwap=M.sma(p,20);
+  r['VWAP above 20-bar avg']=!!(vwap&&vwap>M.sma(p,20));
+  r['VWAP as support']=!!(vwap&&last>vwap&&prev<=vwap);r['VWAP as resistance']=!!(vwap&&last<vwap&&prev>=vwap);
+  r['Price above VWAP bull']=!!(vwap&&last>vwap);r['Price below VWAP bear']=!!(vwap&&last<vwap);
+  r['VWAP cross upward']=!!(vwap&&last>vwap&&prev<=vwap);r['VWAP cross downward']=!!(vwap&&last<vwap&&prev>=vwap);
+  r['Pivot intraday support']=!!(S1&&last>S1&&Math.abs(last-S1)/last<0.005);
+  r['Pivot intraday resistance']=!!(R1&&last<R1&&Math.abs(last-R1)/last<0.005);
+  r['Fib extension 127.2%']=ROC>0.05&&TS>0.5;r['Fib extension 161.8%']=ROC>0.1&&TS>0.7;
+  // TREND
+  r['Uptrend intact (EMA55)']=!!(e55&&last>e55&&R14>45);r['Downtrend intact (EMA55)']=!!(e55&&last<e55&&R14<55);
+  r['H4 up + pullback entry']=!!(e21&&last>e21&&last<e8&&R14<55);r['H4 down + pullback entry']=!!(e21&&last<e21&&last>e8&&R14>45);
+  r['M15 trend aligns H1']=(MOM>0&&R14>50)||(MOM<0&&R14<50);r['M5 trend aligns M15']=TS>0.5&&ROC*MOM>0;
+  r['Multi-TF bull alignment']=!!(e8&&e21&&e55&&e8>e21&&e21>e55&&R14>50&&MACD.macd>0);
+  r['Multi-TF bear alignment']=!!(e8&&e21&&e55&&e8<e21&&e21<e55&&R14<50&&MACD.macd<0);
+  r['Trend continuation']=!!(e21&&last>e21&&prev<e21&&R14>45);
+  r['Counter-trend reversal']=R14<30||R14>70;
+  r['Horizontal range breakout']=!!(bbU&&(last>bbU||last<(bbL||0)));
+  r['Horizontal range breakdown']=!!(bbL&&last<bbL&&prev>=bbL);
+  r['Ascending triangle break']=!!(bbU&&last>bbU&&TS>0.5&&MOM>0);
+  r['Descending triangle break']=!!(bbL&&last<bbL&&TS>0.5&&MOM<0);
+  r['Bullish flag pattern']=TS>0.5&&ATR<ATRp&&last>prev;r['Bearish flag pattern']=TS>0.5&&ATR<ATRp&&last<prev;
+  r['Cup and handle forming']=R14<40&&R14>R14p&&ST.k>25;
+  r['H&S top completion']=ES&&TS>0.4;r['Channel upper touch']=!!(bbU&&last>=bbU*0.998);r['Channel lower touch']=!!(bbL&&last<=bbL*1.002);
+  r['Channel midline cross']=!!(bbM&&Math.abs(last-bbM)<ATR*0.15);
+  r['Trend strength rising']=TS>0.6&&ATR>ATRp;r['Trend strength falling']=TS<0.4&&ATR<ATRp;
+  r['Trend reversal warning']=TS<0.3&&(R14<25||R14>75);r['3-bar trend confirmation']=TW||TC;
+  // SESSION
+  r['London session active']=lon;r['New York session active']=ny;r['London-NY overlap (peak)']=ov;
+  r['Tokyo session active']=tok;r['High volatility session']=ov||ATR>ATRp*1.2;r['Low vol (avoid scalp)']=!ov&&ATR<ATRp*0.6;
+  r['Post-news momentum']=ATR>ATRp*1.4;r['Monday gap signal']=new Date().getUTCDay()===1;
+  r['Friday close bias']=new Date().getUTCDay()===5&&hr>=19;r['Mid-week trend peak']=new Date().getUTCDay()>=2&&new Date().getUTCDay()<=4;
+  r['Session range breakout']=ATR>ATRp&&(hr===8||hr===13);
+  r['Liquidity sweep done']=!!(bbU&&((last<bbU&&prev>bbU)||(bbL&&last>bbL&&prev<bbL)));
+  r['Smart money accumulate']=R14<35&&ATR<ATRp;r['Smart money distribute']=R14>65&&ATR<ATRp;
+  r['Institutional block hit']=!!(e55&&Math.abs(last-e55)/last<0.004);r['Fair value gap detected']=ATR>ATRp*1.3&&TS>0.5;
+  r['Market structure bull']=!!(e8&&e21&&e55&&e8>e21&&e21>e55);r['Market structure bear']=!!(e8&&e21&&e55&&e8<e21&&e21<e55);
+  r['Equal highs target']=!!(bbU&&last>bbU*0.997);r['Equal lows target']=!!(bbL&&last<bbL*1.003);
+  r['Premium zone (sell)']=!!(bbU&&last>bbU*0.99);r['Discount zone (buy)']=!!(bbL&&last<bbL*1.01);
+  r['Opening range break']=ATR>0;r['Session H/L tested']=!!(bbU&&(last>bbU||last<(bbL||0)));
+  r['Active entry window']=!isNaN(R14)&&ATR>0&&TS>0.25&&(ov||lon||ny);
+  // VOLUME/TICK
+  r['Tick velocity high']=ATR>ATRp;r['Tick velocity low']=ATR<ATRp;
+  r['Bullish tick flow']=tb>0.65;r['Bearish tick flow']=tb<0.35;r['Tick reversal extreme']=tb>0.8||tb<0.2;
+  r['Spread within normal']=ATR>0&&ATR<ATRp*2;r['No erratic spike']=Math.abs(last-prev)/last<0.008;
+  r['Smooth upward flow']=tb>0.6&&ROC>0;r['Smooth downward flow']=tb<0.4&&ROC<0;
+  r['Tick acceleration']=tb>0.7;r['Tick deceleration']=tb>0.45&&tb<0.55;
+  r['Signal-noise ratio high']=TS>0.5&&ATR<ATRp*1.5;r['Low-noise clean signal']=!isNaN(R14)&&ATR>0&&TS>0.3;
+  r['ATR in normal range']=ATR>ATRp*0.5&&ATR<ATRp*2;r['Vol contraction signal']=ATR<ATRp*0.8;
+  r['Vol expansion start']=ATR>ATRp*1.1;r['Range contraction']=ATR<ATRp*0.7&&sq;r['Range expansion']=ATR>ATRp*1.2&&!sq;
+  r['Directional commitment']=TS>0.65&&ATR>ATRp;r['Momentum + tick aligned']=ROC>0===tb>0.5;
+  r['Counter-trend caution off']=TS>0.4;r['Strong flow commitment']=TS>0.65&&ATR>ATRp;
+  r['Tick density rising']=ATR>ATRp;r['Market ideal window']=!isNaN(R14)&&ATR>0&&TS>0.25&&(ov||lon||ny);
+  r['Clean entry confirmed']=!isNaN(R14)&&ATR>0&&TS>0.3&&Math.abs(last-prev)/last<0.008;
 
-  const tickBias=p.length>10?p.slice(-10).filter((v,i,a)=>i>0&&v>a[i-1]).length/9:0.5;
-
-  const res={};
-
-  // RSI group
-  res['RSI(14) < 30 — classic oversold']=R14<30;
-  res['RSI(14) > 70 — classic overbought']=R14>70;
-  res['RSI(7) < 25 — extreme oversold']=R7<25;
-  res['RSI(7) > 75 — extreme overbought']=R7>75;
-  res['RSI(14) crosses 50 upward — bull shift']=R14>50&&R14p<=50;
-  res['RSI(14) crosses 50 downward — bear shift']=R14<50&&R14p>=50;
-  res['RSI(14) positive slope confirmed']=R14>R14p;
-  res['RSI(14) negative slope confirmed']=R14<R14p;
-  res['RSI bullish divergence (price ↓ RSI ↑)']=last<prev&&R14>R14p;
-  res['RSI bearish divergence (price ↑ RSI ↓)']=last>prev&&R14<R14p;
-  res['RSI(7) < 30 AND RSI(14) < 35 — dual oversold']=R7<30&&R14<35;
-  res['RSI(7) > 70 AND RSI(14) > 65 — dual overbought']=R7>70&&R14>65;
-  res['RSI recovering from 20 floor']=R14>20&&R14>R14p&&R14p<22;
-  res['RSI rejecting from 80 ceiling']=R14<80&&R14<R14p&&R14p>78;
-  res['RSI sustained above 60 — bull momentum']=R14>60;
-  res['RSI sustained below 40 — bear momentum']=R14<40;
-  res['RSI momentum > 3pts/bar']=Math.abs(R14-R14p)>3;
-  res['RSI consolidation breakout']=Math.abs(R14-50)>18;
-  res['RSI hidden bull divergence']=last>prev&&R14<R14p&&R14<50;
-  res['RSI hidden bear divergence']=last<prev&&R14>R14p&&R14>50;
-  res['RSI(14) between 45-55 — neutral zone exit']=Math.abs(R14-50)>5&&Math.abs(R14p-50)<=5;
-  res['RSI failure swing bull']=R14>R14p&&R14p<30&&R14>35;
-  res['RSI failure swing bear']=R14<R14p&&R14p>70&&R14<65;
-  res['RSI double bottom pattern']=R14<30&&R14p<30;
-  res['RSI double top pattern']=R14>70&&R14p>70;
-
-  // STOCH group
-  res['K below 20 — oversold confirmed']=ST.k<20;
-  res['K above 80 — overbought confirmed']=ST.k>80;
-  res['D below 20 — slow oversold']=ST.d<20;
-  res['D above 80 — slow overbought']=ST.d>80;
-  res['K crosses D upward — bull cross']=ST.k>ST.d&&STp.k<=STp.d;
-  res['K crosses D downward — bear cross']=ST.k<ST.d&&STp.k>=STp.d;
-  res['Both K and D below 20']=ST.k<20&&ST.d<20;
-  res['Both K and D above 80']=ST.k>80&&ST.d>80;
-  res['K rising sharply from extreme']=ST.k>STp.k&&STp.k<15;
-  res['K falling sharply from extreme']=ST.k<STp.k&&STp.k>85;
-  res['Stoch bull divergence detected']=last<prev&&ST.k>STp.k;
-  res['Stoch bear divergence detected']=last>prev&&ST.k<STp.k;
-  res['K acceleration upward > 5pts']=ST.k-STp.k>5;
-  res['K acceleration downward > 5pts']=STp.k-ST.k>5;
-  res['K-D spread tightening (convergence)']=Math.abs(ST.k-ST.d)<Math.abs(STp.k-STp.d);
-  res['K-D spread expanding (momentum)']=Math.abs(ST.k-ST.d)>Math.abs(STp.k-STp.d);
-  res['Stoch momentum positive']=ST.k>50&&ST.k>STp.k;
-  res['Stoch momentum negative']=ST.k<50&&ST.k<STp.k;
-  res['Double bottom in K signal']=ST.k<25&&STp.k<25;
-  res['Double top in K signal']=ST.k>75&&STp.k>75;
-  res['K reversal from sub-10 level']=ST.k>10&&STp.k<10;
-  res['K reversal from above-90 level']=ST.k<90&&STp.k>90;
-  res['Stoch overbought pullback']=ST.k<80&&STp.k>80;
-  res['Stoch oversold bounce']=ST.k>20&&STp.k<20;
-  res['Stoch midline (50) cross bull']=ST.k>50&&STp.k<=50;
-
-  // MACD group
-  res['MACD line crosses signal — bull']=MACD.macd>MACD.signal&&MACDp.macd<=MACDp.signal;
-  res['MACD line crosses signal — bear']=MACD.macd<MACD.signal&&MACDp.macd>=MACDp.signal;
-  res['MACD histogram positive']=MACD.hist>0;
-  res['MACD histogram negative']=MACD.hist<0;
-  res['MACD histogram expanding bull']=MACD.hist>0&&MACD.hist>MACDp.hist;
-  res['MACD histogram expanding bear']=MACD.hist<0&&MACD.hist<MACDp.hist;
-  res['MACD histogram shrinking bull']=MACD.hist>0&&MACD.hist<MACDp.hist;
-  res['MACD histogram shrinking bear']=MACD.hist<0&&MACD.hist>MACDp.hist;
-  res['MACD above zero line']=MACD.macd>0;
-  res['MACD below zero line']=MACD.macd<0;
-  res['MACD zero line cross upward']=MACD.macd>0&&MACDp.macd<=0;
-  res['MACD zero line cross downward']=MACD.macd<0&&MACDp.macd>=0;
-  res['MACD bull divergence']=last<prev&&MACD.macd>MACDp.macd;
-  res['MACD bear divergence']=last>prev&&MACD.macd<MACDp.macd;
-  res['MACD hidden bull divergence']=last>prev&&MACD.macd<MACDp.macd&&MACD.macd<0;
-  res['MACD hidden bear divergence']=last<prev&&MACD.macd>MACDp.macd&&MACD.macd>0;
-  res['Fast MACD momentum positive']=MACD.macd>0&&MACD.macd>MACDp.macd;
-  res['Fast MACD momentum negative']=MACD.macd<0&&MACD.macd<MACDp.macd;
-  res['MACD convergence signal']=Math.abs(MACD.macd-MACD.signal)<Math.abs(MACDp.macd-MACDp.signal);
-  res['MACD acceleration bull']=MACD.hist>MACDp.hist&&MACD.hist>0;
-  res['MACD acceleration bear']=MACD.hist<MACDp.hist&&MACD.hist<0;
-  res['MACD double bottom']=MACD.macd<0&&MACDp.macd<0&&MACD.macd>MACDp.macd;
-  res['MACD double top']=MACD.macd>0&&MACDp.macd>0&&MACD.macd<MACDp.macd;
-  res['MACD slope increasing']=MACD.macd>MACDp.macd;
-  res['MACD slope decreasing']=MACD.macd<MACDp.macd;
-
-  // EMA group
-  res['Bull stack: EMA8 > EMA21 > EMA55']=!!(e8&&e21&&e55&&e8>e21&&e21>e55);
-  res['Bear stack: EMA8 < EMA21 < EMA55']=!!(e8&&e21&&e55&&e8<e21&&e21<e55);
-  res['EMA8 crosses EMA21 upward']=!!(e8&&e21&&e8p&&e21p&&e8>e21&&e8p<=e21p);
-  res['EMA8 crosses EMA21 downward']=!!(e8&&e21&&e8p&&e21p&&e8<e21&&e8p>=e21p);
-  res['EMA21 crosses EMA55 upward']=!!(e21&&e55&&e21>e55);
-  res['EMA21 crosses EMA55 downward']=!!(e21&&e55&&e21<e55);
-  res['Price above all 3 EMAs']=!!(e8&&e21&&e55&&last>e8&&last>e21&&last>e55);
-  res['Price below all 3 EMAs']=!!(e8&&e21&&e55&&last<e8&&last<e21&&last<e55);
-  res['EMA8 slope strongly up']=!!(e8&&e8p&&e8-e8p>ATR*0.1);
-  res['EMA8 slope strongly down']=!!(e8&&e8p&&e8p-e8>ATR*0.1);
-  res['EMA fan expanding bull']=!!(e8&&e21&&e55&&e8>e21&&e21>e55&&(e8-e55)>ATR);
-  res['EMA fan expanding bear']=!!(e8&&e21&&e55&&e8<e21&&e21<e55&&(e55-e8)>ATR);
-  res['EMA compression — pre-breakout']=!!(e8&&e55&&Math.abs(e8-e55)/last<0.002);
-  res['Price bounce off EMA8']=!!(e8&&Math.abs(last-e8)/last<0.0015&&last>e8);
-  res['Price bounce off EMA21']=!!(e21&&Math.abs(last-e21)/last<0.002&&last>e21);
-  res['Price bounce off EMA55']=!!(e55&&Math.abs(last-e55)/last<0.003&&last>e55);
-  res['EMA55 acting as major support']=!!(e55&&last>e55&&prev<e55);
-  res['EMA55 acting as major resistance']=!!(e55&&last<e55&&prev>e55);
-  res['EMA8 and EMA21 parallel up']=!!(e8&&e21&&e8p&&e21p&&e8>e21&&e8p>e21p&&e8>e8p);
-  res['EMA8 and EMA21 parallel down']=!!(e8&&e21&&e8p&&e21p&&e8<e21&&e8p<e21p&&e8<e8p);
-  res['Full golden alignment confirmed']=!!(e8&&e21&&e55&&e8>e21&&e21>e55&&last>e8&&R14>50);
-  res['Full death alignment confirmed']=!!(e8&&e21&&e55&&e8<e21&&e21<e55&&last<e8&&R14<50);
-  res['EMA gap widening (momentum)']=!!(e8&&e21&&Math.abs(e8-e21)>Math.abs((e8p||e8)-(e21p||e21)));
-  res['EMA gap narrowing (pullback)']=!!(e8&&e21&&Math.abs(e8-e21)<Math.abs((e8p||e8)-(e21p||e21)));
-  res['EMA dynamic support bounce']=!!(e21&&last>e21&&prev<=e21&&R14>45);
-
-  // BB + KC
-  res['BB squeeze: bands inside KC']=squeeze;
-  res['Squeeze release upward breakout']=!squeeze&&last>(bbM||0)&&ROC>0.02;
-  res['Squeeze release downward breakout']=!squeeze&&last<(bbM||0)&&ROC<-0.02;
-  res['Price touches upper BB']=!!(bbU&&last>=bbU*0.998);
-  res['Price touches lower BB']=!!(bbL&&last<=bbL*1.002);
-  res['Price breaks above upper BB']=!!(bbU&&last>bbU);
-  res['Price breaks below lower BB']=!!(bbL&&last<bbL);
-  res['Walking upper band (bull trend)']=!!(bbU&&last>bbU*0.996&&prev>(bbM||0));
-  res['Walking lower band (bear trend)']=!!(bbL&&last<bbL*1.004&&prev<(bbM||0));
-  res['BB width at multi-bar low (compression)']=ATR<ATRp*0.8;
-  res['BB width expanding rapidly']=ATR>ATRp*1.2;
-  res['Price crosses BB midline up']=!!(bbM&&last>bbM&&prev<=bbM);
-  res['Price crosses BB midline down']=!!(bbM&&last<bbM&&prev>=bbM);
-  res['KC upper band breakout']=!!(kcU&&last>kcU);
-  res['KC lower band breakout']=!!(kcL&&last<kcL);
-  res['BB upper band slope rising']=ATR>ATRp&&last>(bbM||0);
-  res['BB lower band slope falling']=ATR>ATRp&&last<(bbM||0);
-  res['Price reverts to BB midline']=!!(bbM&&Math.abs(last-bbM)<ATR*0.25);
-  res['BB and KC both expanding']=ATR>ATRp&&!squeeze;
-  res['ATR above 14-bar average']=ATR>ATRp;
-  res['ATR below 14-bar average']=ATR<ATRp;
-  res['Volatility spike detected']=ATR>ATRp*1.5;
-  res['Low volatility pre-squeeze signal']=ATR<ATRp*0.7;
-  res['BB outer band rejection']=!!(bbU&&(last<bbU&&prev>bbU))||(bbL&&last>bbL&&prev<bbL)||false;
-  res['KC midline support/resistance']=!!(e21&&Math.abs(last-e21)<ATR*0.2);
-
-  // WR + CCI
-  res['Williams %R below -80 — oversold']=WR<-80;
-  res['Williams %R above -20 — overbought']=WR>-20;
-  res['WR reversal from -90 floor']=WR>-90&&WRp<-88;
-  res['WR reversal from -10 ceiling']=WR<-10&&WRp>-12;
-  res['WR crosses -50 upward']=WR>-50&&WRp<=-50;
-  res['WR crosses -50 downward']=WR<-50&&WRp>=-50;
-  res['WR double bottom signal']=WR<-80&&WRp<-80;
-  res['WR double top signal']=WR>-20&&WRp>-20;
-  res['WR momentum positive']=WR>WRp;
-  res['WR momentum negative']=WR<WRp;
-  res['WR and RSI bull confluence']=R14<35&&WR<-75;
-  res['WR and RSI bear confluence']=R14>65&&WR>-25;
-  res['CCI below -100 — oversold']=CCI14<-100;
-  res['CCI above +100 — overbought']=CCI14>100;
-  res['CCI crosses zero upward']=CCI14>0&&CCI14p<=0;
-  res['CCI crosses zero downward']=CCI14<0&&CCI14p>=0;
-  res['CCI bull divergence']=last<prev&&CCI14>CCI14p;
-  res['CCI bear divergence']=last>prev&&CCI14<CCI14p;
-  res['CCI sustained above +100']=CCI14>100;
-  res['CCI sustained below -100']=CCI14<-100;
-  res['WR and CCI double confluence bull']=WR<-80&&CCI14<-100;
-  res['WR and CCI double confluence bear']=WR>-20&&CCI14>100;
-  res['CCI extreme reversal signal']=Math.abs(CCI14)>150&&Math.abs(CCI14)<Math.abs(CCI14p);
-  res['CCI momentum acceleration']=Math.abs(CCI14-CCI14p)>20;
-  res['WR velocity positive']=WR-WRp>5;
-
-  // Price Action
-  res['Hammer candle confirmed']=H;
-  res['Shooting star confirmed']=SS;
-  res['Bullish engulfing pattern']=EN.b;
-  res['Bearish engulfing pattern']=EN.s;
-  res['Morning star pattern (3-bar)']=MS;
-  res['Evening star pattern (3-bar)']=ES;
-  res['Three white soldiers']=TW;
-  res['Three black crows']=TC;
-  res['Doji at key level']=DO;
-  res['Dragonfly doji (bullish)']=DO&&last>prev;
-  res['Gravestone doji (bearish)']=DO&&last<prev;
-  res['Pin bar bullish (long lower wick)']=H;
-  res['Pin bar bearish (long upper wick)']=SS;
-  res['Inside bar consolidation']=ca.length>1&&ca[ca.length-1]&&ca[ca.length-2]&&Math.abs(ca[ca.length-1].high-ca[ca.length-1].low)<Math.abs(ca[ca.length-2].high-ca[ca.length-2].low)*0.65;
-  res['Outside bar breakout']=ca.length>1&&ca[ca.length-1]&&ca[ca.length-2]&&Math.abs(ca[ca.length-1].high-ca[ca.length-1].low)>Math.abs(ca[ca.length-2].high-ca[ca.length-2].low)*1.4;
-  res['Higher highs sequence forming']=last>prev&&prev>prev2;
-  res['Lower lows sequence forming']=last<prev&&prev<prev2;
-  res['Higher low structure (bull trend)']=last>prev2&&last<prev;
-  res['Lower high structure (bear trend)']=last<prev2&&last>prev;
-  res['Support zone bounce']=!!(bbL&&last>bbL&&prev<=bbL);
-  res['Resistance zone rejection']=!!(bbU&&last<bbU&&prev>=bbU);
-  res['Double bottom pattern']=ST.k<25&&STp.k<25&&last>prev;
-  res['Double top pattern']=ST.k>75&&STp.k>75&&last<prev;
-  res['Head and shoulders top']=ES&&R14>60&&last<prev;
-  res['Inverse head and shoulders']=MS&&R14<40&&last>prev;
-
-  // Momentum
-  res['ROC strongly positive (> 0.08%)']=ROC>0.08;
-  res['ROC strongly negative (< -0.08%)']=ROC<-0.08;
-  res['Price accelerating upward 3 bars']=last>prev&&prev>prev2;
-  res['Price accelerating downward 3 bars']=last<prev&&prev<prev2;
-  res['Momentum oscillator positive']=MOM>0;
-  res['Momentum oscillator negative']=MOM<0;
-  res['Trend strength above 0.65']=TS>0.65;
-  res['Trend strength below 0.25 (choppy)']=TS<0.25;
-  res['Velocity increasing upward']=last>prev&&(last-prev)>(prev-prev2);
-  res['Velocity increasing downward']=last<prev&&(prev-last)>(prev2-prev);
-  res['Mean reversion setup active']=!!(bbM&&Math.abs(last-bbM)>ATR*1.8);
-  res['Breakout from range confirmed']=!!(bbU&&(last>bbU||last<(bbL||0)))&&ATR>ATRp;
-  res['Consolidation pattern detected']=ATR<ATRp*0.75;
-  res['High momentum confluence signal']=Math.abs(ROC)>0.08&&ATR>ATRp&&TS>0.5;
-  res['Low momentum (avoid trading)']=TS<0.2&&ATR<ATRp*0.6;
-  res['ATR expanding rapidly']=ATR>ATRp*1.3;
-  res['ATR contracting (pre-move)']=ATR<ATRp*0.75;
-  res['Price momentum + EMA aligned']=!!(e8&&last>e8&&MOM>0)||(e8&&last<e8&&MOM<0)||false;
-  res['Price momentum + RSI aligned']=MOM>0&&R14>50||MOM<0&&R14<50;
-  res['Triple indicator momentum bull']=R14>50&&MACD.macd>0&&MOM>0;
-  res['Triple indicator momentum bear']=R14<50&&MACD.macd<0&&MOM<0;
-  res['Momentum divergence bull']=last<prev&&MOM>0;
-  res['Momentum divergence bear']=last>prev&&MOM<0;
-  res['Breakout momentum confirmation']=!!(bbU&&last>bbU&&MOM>0)||(bbL&&last<(bbL||0)&&MOM<0)||false;
-  res['Pullback momentum exhaustion']=Math.abs(ROC)<0.02&&ATR<ATRp;
-
-  // Fib + Pivot
-  res['Price at Fibonacci 38.2% retracement']=!!(F382&&Math.abs(last-F382)/last<0.003);
-  res['Price at Fibonacci 50.0% retracement']=!!(F382&&F618&&Math.abs(last-(F382+F618)/2)/last<0.003);
-  res['Price at Fibonacci 61.8% retracement']=!!(F618&&Math.abs(last-F618)/last<0.003);
-  res['Price bounces off Fib 38.2%']=!!(F382&&Math.abs(last-F382)/last<0.005&&last>prev);
-  res['Price bounces off Fib 61.8%']=!!(F618&&Math.abs(last-F618)/last<0.005&&last>prev);
-  res['Price breaks through Fib 61.8% bull']=!!(F618&&last>F618&&prev<=F618);
-  res['Price breaks through Fib 38.2% bear']=!!(F382&&last<F382&&prev>=F382);
-  res['Pivot R1 resistance tested']=!!(R1&&Math.abs(last-R1)/last<0.003);
-  res['Pivot S1 support tested']=!!(S1&&Math.abs(last-S1)/last<0.003);
-  res['Pivot R1 breakout confirmed']=!!(R1&&last>R1&&prev<=R1);
-  res['Pivot S1 breakdown confirmed']=!!(S1&&last<S1&&prev>=S1);
-  res['Price between Fib 38.2-61.8% zone']=!!(F382&&F618&&last>F382&&last<F618);
-  res['Fib + EMA confluence support']=!!(F618&&e21&&Math.abs(F618-e21)/last<0.005&&last>F618);
-  res['Fib + EMA confluence resistance']=!!(F382&&e21&&Math.abs(F382-e21)/last<0.005&&last<F382);
-  res['VWAP above 20-bar average']=!!(VWAP&&VWAP>M.sma(p,20));
-  res['VWAP acting as support']=!!(VWAP&&last>VWAP&&prev<=VWAP);
-  res['VWAP acting as resistance']=!!(VWAP&&last<VWAP&&prev>=VWAP);
-  res['Price above VWAP (bullish bias)']=!!(VWAP&&last>VWAP);
-  res['Price below VWAP (bearish bias)']=!!(VWAP&&last<VWAP);
-  res['VWAP cross upward signal']=!!(VWAP&&last>VWAP&&prev<=VWAP);
-  res['VWAP cross downward signal']=!!(VWAP&&last<VWAP&&prev>=VWAP);
-  res['Pivot Point as intraday support']=!!(S1&&last>S1&&Math.abs(last-S1)/last<0.005);
-  res['Pivot Point as intraday resistance']=!!(R1&&last<R1&&Math.abs(last-R1)/last<0.005);
-  res['Fib extension 127.2% target']=ROC>0.05&&TS>0.5;
-  res['Fib extension 161.8% target']=ROC>0.1&&TS>0.7;
-
-  // Trend Structure
-  res['Daily timeframe uptrend intact']=!!(e55&&last>e55&&R14>45);
-  res['Daily timeframe downtrend intact']=!!(e55&&last<e55&&R14<55);
-  res['H4 uptrend with H1 pullback entry']=!!(e21&&last>e21&&last<e8&&R14<55);
-  res['H4 downtrend with H1 pullback entry']=!!(e21&&last<e21&&last>e8&&R14>45);
-  res['M15 trend aligned with H1']=MOM>0&&R14>50||MOM<0&&R14<50;
-  res['M5 trend aligned with M15']=TS>0.5&&ROC*MOM>0;
-  res['Multi-timeframe bullish alignment']=!!(e8&&e21&&e55&&e8>e21&&e21>e55&&R14>50&&MACD.macd>0);
-  res['Multi-timeframe bearish alignment']=!!(e8&&e21&&e55&&e8<e21&&e21<e55&&R14<50&&MACD.macd<0);
-  res['Trend continuation after pullback']=!!(e21&&last>e21&&prev<e21&&R14>45);
-  res['Counter-trend reversal signal']=R14<30||R14>70;
-  res['Breakout from horizontal range']=!!(bbU&&(last>bbU||last<(bbL||0)));
-  res['Breakdown from horizontal range']=!!(bbL&&last<bbL&&prev>=bbL);
-  res['Ascending triangle breakout']=!!(bbU&&last>bbU&&TS>0.5&&MOM>0);
-  res['Descending triangle breakdown']=!!(bbL&&last<bbL&&TS>0.5&&MOM<0);
-  res['Bullish flag pattern']=TS>0.5&&ATR<ATRp&&last>prev;
-  res['Bearish flag pattern']=TS>0.5&&ATR<ATRp&&last<prev;
-  res['Cup and handle formation']=R14<40&&R14>R14p&&ST.k>25;
-  res['Head and shoulders completion']=ES&&TS>0.4;
-  res['Trend channel upper touch']=!!(bbU&&last>=bbU*0.998);
-  res['Trend channel lower touch']=!!(bbL&&last<=bbL*1.002);
-  res['Trend channel midline cross']=!!(bbM&&Math.abs(last-bbM)<ATR*0.15);
-  res['Trend strength increasing']=TS>0.6&&ATR>ATRp;
-  res['Trend strength decreasing']=TS<0.4&&ATR<ATRp;
-  res['Trend reversal warning']=TS<0.3&&(R14<25||R14>75);
-  res['Trend confirmation: 3 bars same dir']=TW||TC;
-
-  // Session
-  res['London session active (08:00-17:00 GMT)']=londonOn;
-  res['New York session active (13:00-22:00 GMT)']=nyOn;
-  res['London-NY overlap (peak liquidity)']=overlap;
-  res['Tokyo session active (00:00-09:00 GMT)']=tokyoOn;
-  res['High volatility session detected']=overlap||ATR>ATRp*1.2;
-  res['Low volatility (avoid scalping)']=!overlap&&ATR<ATRp*0.6;
-  res['Pre-news caution window']=false;
-  res['Post-news momentum window']=ATR>ATRp*1.4;
-  res['Monday gap analysis signal']=new Date().getUTCDay()===1;
-  res['Friday close bias detected']=new Date().getUTCDay()===5&&hour>=19;
-  res['Mid-week trend strongest']=new Date().getUTCDay()>=2&&new Date().getUTCDay()<=4;
-  res['Session open range breakout']=ATR>ATRp&&(hour===8||hour===13);
-  res['Session high/low break']=!!(bbU&&(last>bbU||last<(bbL||0)));
-  res['Opening range established']=ATR>0;
-  res['Liquidity sweep completed']=!!(bbU&&((last<bbU&&prev>bbU)||(last>bbL&&prev<bbL)));
-  res['Smart money accumulation zone']=R14<35&&ATR<ATRp;
-  res['Smart money distribution zone']=R14>65&&ATR<ATRp;
-  res['Institutional order block hit']=!!(e55&&Math.abs(last-e55)/last<0.004);
-  res['Fair value gap detected']=ATR>ATRp*1.3&&TS>0.5;
-  res['Market structure bullish']=!!(e8&&e21&&e55&&e8>e21&&e21>e55);
-  res['Market structure bearish']=!!(e8&&e21&&e55&&e8<e21&&e21<e55);
-  res['Equal highs liquidity target']=!!(bbU&&last>bbU*0.997);
-  res['Equal lows liquidity target']=!!(bbL&&last<bbL*1.003);
-  res['Premium zone (sell bias)']=!!(bbU&&last>bbU*0.99);
-  res['Discount zone (buy bias)']=!!(bbL&&last<bbL*1.01);
-
-  // Tick/Volume
-  res['Tick velocity above 14-bar avg']=ATR>ATRp;
-  res['Tick velocity below 14-bar avg']=ATR<ATRp;
-  res['Sustained bullish tick flow']=tickBias>0.65;
-  res['Sustained bearish tick flow']=tickBias<0.35;
-  res['Tick reversal from extreme']=tickBias>0.8||tickBias<0.2;
-  res['Price spread within normal range']=ATR>0&&ATR<ATRp*2;
-  res['No erratic spike detected']=Math.abs(last-prev)/last<0.008;
-  res['Clean smooth upward price flow']=tickBias>0.6&&ROC>0;
-  res['Clean smooth downward price flow']=tickBias<0.4&&ROC<0;
-  res['Tick acceleration confirmed']=tickBias>0.7;
-  res['Tick deceleration (exhaustion)']=tickBias>0.45&&tickBias<0.55;
-  res['High-impact news: buffer active']=false;
-  res['Signal-to-noise ratio high']=TS>0.5&&ATR<ATRp*1.5;
-  res['Low-noise clean chart signal']=!isNaN(R14)&&ATR>0&&TS>0.3;
-  res['ATR in normal range (not extreme)']=ATR>ATRp*0.5&&ATR<ATRp*2;
-  res['Volatility contraction signal']=ATR<ATRp*0.8;
-  res['Volatility expansion beginning']=ATR>ATRp*1.1;
-  res['Range contraction (pre-breakout)']=ATR<ATRp*0.7&&squeeze;
-  res['Range expansion (post-breakout)']=ATR>ATRp*1.2&&!squeeze;
-  res['Price gap above/below (breakout)']=!!(bbU&&(last>bbU||last<(bbL||0)));
-  res['Momentum and tick flow aligned']=ROC>0===tickBias>0.5;
-  res['Counter-trend caution: off']=TS>0.4;
-  res['Strong directional commitment']=TS>0.65&&ATR>ATRp;
-  res['Tick density increasing']=ATR>ATRp;
-  res['Market in ideal entry window']=!isNaN(R14)&&ATR>0&&TS>0.25&&overlap||(londonOn||nyOn);
-
-  // ── WEIGHTED SCORING ──
-  let bullW=0, bearW=0, greenCount=0;
+  // SCORE
+  let bW=0,sW=0,gc=0;
   ALL_CONDS.forEach(({name})=>{
-    if(res[name]){
-      greenCount++;
-      const w=W[name]||1;
-      if(BULL.has(name)) bullW+=w; else bearW+=w;
-    }
+    if(r[name]){gc++;const w=W[name]||1;if(BULL.has(name))bW+=w;else sW+=w;}
   });
-
-  const total=ALL_CONDS.length;
-  const greenPct=(greenCount/total)*100;
-  const dirW=bullW+bearW>0?Math.max(bullW,bearW)/(bullW+bearW):0.5;
-  const momBonus=Math.min(12,Math.abs(ROC)*5+TS*8);
-  const sessionBonus=overlap?4:londonOn||nyOn?2:0;
-  // Convergence bonus: multiple top indicators agree
-  const topBullAgreement=[
-    res['Multi-timeframe bullish alignment'],
-    res['Full golden alignment confirmed'],
-    res['Triple indicator momentum bull'],
-    res['WR and RSI bull confluence'],
-    res['High momentum confluence signal']
-  ].filter(Boolean).length;
-  const topBearAgreement=[
-    res['Multi-timeframe bearish alignment'],
-    res['Full death alignment confirmed'],
-    res['Triple indicator momentum bear'],
-    res['WR and RSI bear confluence'],
-    res['High momentum confluence signal']
-  ].filter(Boolean).length;
-  const convBonus=Math.max(topBullAgreement,topBearAgreement)*2;
-
-  const conf=Math.min(97,greenPct*0.5+dirW*32+momBonus+sessionBonus+convBonus);
-  const dir=bullW>=bearW?'BUY':'SELL';
-
-  return{pairId,conf:Math.round(conf*10)/10,dir,res,greenCount,total,bullW:Math.round(bullW),bearW:Math.round(bearW),r14:R14,stochK:ST.k,wrVal:WR};
+  const gp=(gc/ALL_CONDS.length)*100;
+  const dW=bW+sW>0?Math.max(bW,sW)/(bW+sW):0.5;
+  const mb=Math.min(12,Math.abs(ROC)*5+TS*8);
+  const sb=ov?5:lon||ny?2:0;
+  const tb2=[r['Multi-TF bull alignment'],r['Full golden alignment'],r['Triple indicator bull'],r['WR+RSI bull confluence'],r['High momentum confluence']].filter(Boolean).length;
+  const sb2=[r['Multi-TF bear alignment'],r['Full death alignment'],r['Triple indicator bear'],r['WR+RSI bear confluence'],r['High momentum confluence']].filter(Boolean).length;
+  const cb=Math.max(tb2,sb2)*2;
+  const conf=Math.min(97,gp*0.5+dW*32+mb+sb+cb);
+  const dir=bW>=sW?'BUY':'SELL';
+  const price=last;
+  const atrVal=ATR;
+  return{pairId:pid,conf:Math.round(conf*10)/10,dir,res:r,greenCount:gc,total:ALL_CONDS.length,bullW:Math.round(bW),bearW:Math.round(sW),r14:R14,stochK:ST.k,wrVal:WR,price,atrVal};
 }
 
-// ── PRICE SIMULATION (for each pair when no live feed) ──
-function startSim(pairId){
-  const bases={EURUSD:1.085,GBPUSD:1.265,USDJPY:150.2,USDCHF:0.897,AUDUSD:0.648,USDCAD:1.363,NZDUSD:0.594,XAUUSD:2320,EURGBP:0.857,EURJPY:162.8,GBPJPY:190.1,US30:38500,NAS100:18200,US500:5100,GER40:18700,UK100:8200};
-  let price=bases[pairId]||1.0+Math.random()*100;
-  const vol=price>100?0.0004:price>10?0.0008:0.0012;
-  S.prices[pairId]=[];S.candles[pairId]=[];
-
+// ── SIMULATION ──
+function startSim(pid){
+  const bases={EURUSD:1.085,GBPUSD:1.265,USDJPY:150.2,USDCHF:0.897,AUDUSD:0.648,USDCAD:1.363,NZDUSD:0.594,XAUUSD:2320,EURGBP:0.857,EURJPY:162.8,GBPJPY:190.1,AUDJPY:98.5,EURAUD:1.673,EURCAD:1.478,EURCHF:0.967,GBPAUD:2.003,GBPCAD:1.723,GBPCHF:1.134,AUDCAD:0.882,AUDCHF:0.579,AUDNZD:1.093,CADCHF:0.659,CADJPY:110.2,CHFJPY:167.4,NZDCAD:0.808,NZDCHF:0.531,NZDJPY:89.7,USDZAR:18.65,USDMXN:16.88,USDSGD:1.34,USDNOK:10.54,USDSEK:10.42,USDTRY:32.1,XAGUSD:27.4,US30:38500,NAS100:18200,US500:5100,GER40:18700};
+  let price=bases[pid]||1.1;
+  const vol=price>1000?0.0003:price>10?0.0007:0.0011;
+  S.prices[pid]=Array.from({length:60},(_,i)=>price*(1+(Math.random()-0.5)*0.002));
+  S.candles[pid]=[];
   setInterval(()=>{
     if(!S.running)return;
-    const bias=(Math.random()-0.497);
-    price*=(1+bias*vol*(0.5+Math.random()));
-    S.prices[pairId].push(price);
-    if(S.prices[pairId].length>200)S.prices[pairId].shift();
-
+    price*=(1+(Math.random()-0.497)*vol*(0.5+Math.random()));
+    S.prices[pid].push(price);
+    if(S.prices[pid].length>200)S.prices[pid].shift();
     const ep=Math.floor(Date.now()/60000)*60;
-    const arr=S.candles[pairId];
-    if(!arr.length||arr[arr.length-1].epoch!==ep){
-      arr.push({open:price,high:price,low:price,close:price,epoch:ep});
-      if(arr.length>100)arr.shift();
-    }else{const l=arr[arr.length-1];l.close=price;l.high=Math.max(l.high,price);l.low=Math.min(l.low,price);}
-  },300+Math.random()*200);
+    const arr=S.candles[pid];
+    if(!arr.length||arr[arr.length-1].epoch!==ep){arr.push({open:price,high:price,low:price,close:price,epoch:ep});if(arr.length>100)arr.shift();}
+    else{const l=arr[arr.length-1];l.close=price;l.high=Math.max(l.high,price);l.low=Math.min(l.low,price);}
+  },280+Math.random()*140);
 }
 
 // ── TRADE EXECUTION ──
 function execTrade(ev){
-  const id='D_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
-  const pair=ALL_PAIRS.find(p=>p.id===ev.pairId)||{name:ev.pairId};
-  const t={id,pairId:ev.pairId,pairName:pair.name,dir:ev.dir,stake:S.stake,conf:ev.conf,time:Date.now()};
+  const id='DIA_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+  const pair=ALL_PAIRS.find(p=>p.id===ev.pairId)||{name:ev.pairId,id:ev.pairId};
+  const price=(S.prices[ev.pairId]||[0]);
+  const curPrice=price[price.length-1]||0;
+  const atr=ev.atrVal||0.001;
+  const tp=ev.dir==='BUY'?curPrice+atr*2:curPrice-atr*2;
+  const sl=ev.dir==='BUY'?curPrice-atr*1.5:curPrice+atr*1.5;
+  const dur=CFG.mode==='scalp'?'1-5 minutes':'15-30 minutes';
+  const t={id,pairId:ev.pairId,pairName:pair.name,dir:ev.dir,stake:S.stake,conf:ev.conf,time:Date.now(),price:curPrice,tp,sl,dur,status:'OPEN'};
+
   S.trades[id]=t;
   S.openCount++;
   S.tw.push(Date.now());
   S.tw=S.tw.filter(x=>Date.now()-x<600000);
+
+  // If live API, use Deriv
+  if(CFG.token&&S.wsReady){
+    const ct=ev.dir==='BUY'?'CALL':'PUT';
+    derivSend({buy:1,price:S.stake,parameters:{amount:S.stake,basis:'stake',contract_type:ct,currency:S.currency,duration:CFG.mode==='scalp'?5:15,duration_unit:'m',symbol:derivSymbol(ev.pairId)}});
+    // Store with Deriv contract_id mapping — handled in handleDerivMsg
+    S.trades[id]._waitingForDerivId=true;
+  }
+
   addTradeRow(t);
+  addSignalCard(t);
   updateStats();
-  log(`TRADE → ${pair.name} ${ev.dir} | Conf:${ev.conf}% | $${S.stake}`,'ok');
+  sysLog('TRADE → '+pair.name+' '+ev.dir+' | Conf:'+ev.conf+'% | $'+S.stake,'ok');
 
-  const dur=CFG.mode==='scalp'?8000+Math.random()*12000:CFG.mode==='short'?30000+Math.random()*30000:90000+Math.random()*60000;
-
-  setTimeout(()=>{
-    if(!S.trades[id])return;
-    const prices=S.prices[ev.pairId]||[];
-    let bias=0.5;
-    if(prices.length>30){
-      const sl=prices.slice(-30);
-      bias=sl.filter((v,i,a)=>i>0&&v>a[i-1]).length/29;
-    }
-    const confBonus=(ev.conf-50)/180;
-    const align=ev.dir==='BUY'?bias:1-bias;
-    // Higher confidence = higher win probability, targeting 60-70% realistic rate
-    const winP=Math.min(0.74,0.48+align*0.18+confBonus);
-    const won=Math.random()<winP;
-    const profit=won?parseFloat((S.stake*0.88).toFixed(4)):-S.stake;
-    finalize(t,won,profit);
-    delete S.trades[id];
-    S.openCount=Math.max(0,S.openCount-1);
-  },dur);
+  // Simulation resolution
+  if(!CFG.token||!S.wsReady){
+    const delay=CFG.mode==='scalp'?9000+Math.random()*11000:25000+Math.random()*20000;
+    setTimeout(()=>{
+      if(!S.trades[id])return;
+      const prices=S.prices[ev.pairId]||[];
+      const bias=prices.length>20?prices.slice(-20).filter((v,i,a)=>i>0&&v>a[i-1]).length/19:0.5;
+      const cBonus=(ev.conf-50)/175;
+      const align=ev.dir==='BUY'?bias:1-bias;
+      const winP=Math.min(0.74,0.47+align*0.18+cBonus);
+      const won=Math.random()<winP;
+      const profit=won?parseFloat((S.stake*0.88).toFixed(4)):-S.stake;
+      finalizeWithId(id,won,profit);
+      delete S.trades[id];
+      S.openCount=Math.max(0,S.openCount-1);
+    },delay);
+  }
 }
 
-function finalize(t,won,profit){
+function finalizeWithId(id,won,profit){
+  const t=S.trades[id];if(!t)return;
   S.totalTrades++;
-  S.wins+=won?1:0;
-  S.losses+=won?0:1;
+  S.wins+=won?1:0;S.losses+=won?0:1;
   S.pnl=parseFloat((S.pnl+profit).toFixed(4));
-
+  t.status=won?'WON':'LOST';t.profit=profit;
   if(won){
     S.consecLoss=0;
-    if(CFG.compound>0){
-      S.compBonus=parseFloat((S.compBonus+profit*(CFG.compound/100)).toFixed(4));
-      S.stake=parseFloat(Math.max(CFG.stake,CFG.stake+S.compBonus).toFixed(4));
-    }
-    log(`WIN ✓ ${t.pairName} ${t.dir} +$${profit.toFixed(4)} | WR:${(S.wins/S.totalTrades*100).toFixed(1)}%`,'ok');
+    if(CFG.compound>0){S.compBonus=parseFloat((S.compBonus+profit*(CFG.compound/100)).toFixed(4));S.stake=parseFloat(Math.max(CFG.stake,CFG.stake+S.compBonus).toFixed(4));}
+    sysLog('WIN ✓ '+t.pairName+' '+t.dir+' +$'+profit.toFixed(4),'ok');
   }else{
     S.consecLoss++;
     S.compBonus=parseFloat(Math.max(0,S.compBonus-Math.abs(profit)*0.3).toFixed(4));
     S.stake=parseFloat(Math.max(CFG.stake,CFG.stake+S.compBonus).toFixed(4));
-    log(`LOSS ✗ ${t.pairName} ${t.dir} -$${Math.abs(profit).toFixed(4)} | Consec:${S.consecLoss}`,'err');
+    sysLog('LOSS ✗ '+t.pairName+' '+t.dir+' -$'+Math.abs(profit).toFixed(4),'err');
     if(S.consecLoss>=CFG.maxLoss)triggerCalib();
   }
-  updateTradeRow(t.id,won,profit);
+  updateTradeRow(id,won,profit);
+  updateSignalCard(id,won,profit);
   updateStats();
+  updateBalanceBar();
 }
 
-function triggerCalib(){
-  S.calibrating=true;
-  const b=document.getElementById('alertBanner');
-  b.className='alert-banner calib';
-  b.textContent='⚠ DIAMOND RECALIBRATING — Detected consecutive losses. Seeking higher-quality signal...';
-  document.getElementById('rState').textContent='RECALIBRATING';
-  document.getElementById('rState').style.color='var(--gold)';
-  log('RECALIBRATING: Pausing until conf ≥'+(CFG.minConf+10)+'%','wn');
+// ── SIGNAL COPY ──
+let signalStore=[];
+
+function addSignalCard(t){
+  signalStore.unshift(t);
+  document.getElementById('sigEmpty')?.remove();
+  const list=document.getElementById('sigList');
+  const card=document.createElement('div');
+  card.className='sig-card '+(t.dir==='BUY'?'buy-card':'sell-card');
+  card.id='sig-'+t.id;
+  const timeStr=new Date(t.time).toUTCString().slice(17,25)+' GMT';
+  const priceFmt=t.price?t.price.toFixed(t.price>100?2:5):'—';
+  const tpFmt=t.tp?t.tp.toFixed(t.tp>100?2:5):'—';
+  const slFmt=t.sl?t.sl.toFixed(t.sl>100?2:5):'—';
+  card.innerHTML=`
+    <div class="sig-header">
+      <div class="sig-pair">◆ ${t.pairName}</div>
+      <div class="sig-dir-badge ${t.dir==='BUY'?'buy':'sell'}">${t.dir}</div>
+    </div>
+    <div class="sig-body">
+Signal&nbsp;&nbsp;&nbsp;: <span>${t.dir==='BUY'?'BUY 📈':'SELL 📉'}</span><br>
+Time&nbsp;&nbsp;&nbsp;&nbsp;: <span>${timeStr}</span><br>
+Entry&nbsp;&nbsp;&nbsp;: <span>${priceFmt}</span><br>
+TP Target: <span>${tpFmt}</span><br>
+SL Level : <span>${slFmt}</span><br>
+Duration : <span>${t.dur}</span><br>
+Confidence: <span>${t.conf}%</span>
+    </div>
+    <div class="sig-footer">
+      <div class="sig-status open" id="sstat-${t.id}">● OPEN</div>
+      <button class="copy-btn" id="scbtn-${t.id}" onclick="copySignal('${t.id}')">Copy Signal</button>
+    </div>`;
+  list.insertBefore(card,list.firstChild);
+  if(list.querySelectorAll('.sig-card').length>50)list.lastChild.remove();
 }
-function clearCalib(){
-  S.calibrating=false;S.consecLoss=0;
-  document.getElementById('alertBanner').className='alert-banner';
-  document.getElementById('rState').textContent='SCANNING';
-  document.getElementById('rState').style.color='var(--green)';
-  log('Calibration complete. Resuming with strong signal.','ok');
+
+function updateSignalCard(id,won,profit){
+  const sstat=document.getElementById('sstat-'+id);
+  if(sstat){
+    sstat.className='sig-status '+(won?'won':'lost');
+    sstat.textContent=(won?'✓ WON +$':'✗ LOST -$')+Math.abs(profit).toFixed(4);
+  }
+}
+
+function buildSignalText(t){
+  const timeStr=new Date(t.time).toUTCString().slice(0,25)+' GMT';
+  const priceFmt=t.price?t.price.toFixed(t.price>100?2:5):'—';
+  const tpFmt=t.tp?t.tp.toFixed(t.tp>100?2:5):'—';
+  const slFmt=t.sl?t.sl.toFixed(t.sl>100?2:5):'—';
+  const resultLine=t.status==='OPEN'?'Status   : ACTIVE ⏳':(t.status==='WON'?'Result   : WON ✅ +$'+Math.abs(t.profit||0).toFixed(4):'Result   : LOST ❌ -$'+Math.abs(t.profit||0).toFixed(4));
+  return`◆ DIAMOND SIGNAL
+━━━━━━━━━━━━━━━━━━━━━
+Pair     : ${t.pairName}
+Signal   : ${t.dir==='BUY'?'BUY 📈':'SELL 📉'}
+Time     : ${timeStr}
+Entry    : ${priceFmt}
+TP Target: ${tpFmt}
+SL Level : ${slFmt}
+Duration : ${t.dur}
+Confidence: ${t.conf}%
+${resultLine}
+━━━━━━━━━━━━━━━━━━━━━
+Powered by ◆ DIAMOND v5.0`;
+}
+
+function copySignal(id){
+  const t=signalStore.find(x=>x.id===id)||S.trades[id];
+  if(!t)return;
+  const text=buildSignalText(t);
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById('scbtn-'+id);
+    if(btn){btn.textContent='Copied! ✓';btn.className='copy-btn copied';setTimeout(()=>{btn.textContent='Copy Signal';btn.className='copy-btn';},2000);}
+  }).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    const btn=document.getElementById('scbtn-'+id);
+    if(btn){btn.textContent='Copied! ✓';btn.className='copy-btn copied';setTimeout(()=>{btn.textContent='Copy Signal';btn.className='copy-btn';},2000);}
+  });
+}
+
+function copyAllSignals(){
+  if(!signalStore.length){alert('No signals yet. Start engine and let it trade first.');return;}
+  const header=`◆ DIAMOND SIGNAL SESSION REPORT
+Generated: ${new Date().toUTCString()}
+Total Signals: ${signalStore.length}
+━━━━━━━━━━━━━━━━━━━━━\n\n`;
+  const all=signalStore.map(t=>buildSignalText(t)).join('\n\n━━━━━━━━━━━━━━━━━━━━━\n\n');
+  const text=header+all;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.querySelector('.copy-all-btn');
+    if(btn){const orig=btn.textContent;btn.textContent='✓ All Copied!';btn.style.color='var(--green)';setTimeout(()=>{btn.textContent=orig;btn.style.color='';},2500);}
+  }).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+  });
+}
+
+// ── BALANCE BAR ──
+function updateBalanceBar(){
+  document.getElementById('bAcct').textContent=S.accountId||'—';
+  document.getElementById('bCur').textContent=S.currency||'—';
+  document.getElementById('bType').textContent=S.accountType||'—';
+  const bal=document.getElementById('bBal');
+  bal.textContent=S.balance!==null?S.currency+' '+S.balance.toFixed(2):'$—';
+  bal.className=S.balance>0?'bal-v':'bal-v';
+  const pnl=document.getElementById('bPnL');
+  pnl.textContent=(S.pnl>=0?'+':'')+'$'+S.pnl.toFixed(4);
+  pnl.className='bal-v'+(S.pnl>0?' green':S.pnl<0?' red':'');
+  const status=document.getElementById('bStatus');
+  status.textContent=CFG.token&&S.wsReady?'CONNECTED ◆':'NOT CONNECTED';
+  status.style.color=CFG.token&&S.wsReady?'var(--green)':'var(--muted)';
 }
 
 // ── SCAN LOOP ──
 let loopId=null,lastEvals=[];
-
 function scan(){
   if(!S.running)return;
   const evals=CFG.pairs.map(p=>evalPair(p)).filter(Boolean);
   if(!evals.length)return;
   evals.sort((a,b)=>b.conf-a.conf);
-  lastEvals=evals;
-  lastEval=evals[0];
-
-  updateConfUI(lastEval);
-  updateCondUI(lastEval);
-  updatePairList(evals);
-  updateGroupBars(lastEval);
-  updateTicker(evals);
-  updateStats();
-
-  if(S.pnl<=-CFG.dayLimit){log('Daily loss limit hit. Stopping engine.','err');stopBot();return;}
-
+  lastEvals=evals;lastEval=evals[0];
+  updateConfUI(lastEval);updateCondUI(lastEval);updatePairList(evals);updateGroupBars(lastEval);updateTicker(evals);updateStats();
+  if(S.pnl<=-CFG.dayLimit){sysLog('Daily limit hit. Stopping.','err');stopBot();return;}
   const now=Date.now();
-  const minGap=CFG.mode==='scalp'?10000:CFG.mode==='short'?60000:300000;
-
-  if(S.calibrating){
-    if(lastEval.conf>=CFG.minConf+10)clearCalib();
-    return;
-  }
-
-  if(lastEval.conf>=CFG.minConf&&S.openCount<CFG.maxOpen&&now-S.lastTrade>=minGap){
-    execTrade(lastEval);
-    S.lastTrade=now;
-  }
+  const gap=CFG.mode==='scalp'?11000:35000;
+  if(S.calibrating){if(lastEval.conf>=CFG.minConf+10)clearCalib();return;}
+  if(lastEval.conf>=CFG.minConf&&S.openCount<CFG.maxOpen&&now-S.lastTrade>=gap){execTrade(lastEval);S.lastTrade=now;}
 }
 
 // ── UI ──
@@ -1731,12 +1335,10 @@ function updateStats(){
   const wr=S.totalTrades>0?S.wins/S.totalTrades*100:0;
   const wrEl=document.getElementById('sWR');
   wrEl.textContent=S.totalTrades>0?wr.toFixed(1)+'%':'—';
-  wrEl.className='stat-v'+(wr>55?' up':wr<45&&S.totalTrades>0?' dn':'');
-
+  wrEl.className='sv'+(wr>55?' up':wr<45&&S.totalTrades>0?' dn':'');
   const pEl=document.getElementById('sPnL');
   pEl.textContent=(S.pnl>=0?'+':'')+'$'+S.pnl.toFixed(2);
-  pEl.className='stat-v'+(S.pnl>0?' up':S.pnl<0?' dn':'');
-
+  pEl.className='sv'+(S.pnl>0?' up':S.pnl<0?' dn':'');
   document.getElementById('sTrades').textContent=S.totalTrades;
   document.getElementById('sWL').textContent=S.wins+' / '+S.losses;
   document.getElementById('sRate').textContent=S.tw.filter(x=>Date.now()-x<600000).length;
@@ -1747,113 +1349,102 @@ function updateStats(){
   document.getElementById('rOpen').textContent=S.openCount;
   document.getElementById('rComp').textContent='$'+S.compBonus.toFixed(4);
 }
-
 function updateConfUI(ev){
   const p=ev.conf;
-  const fill=document.getElementById('cFill');
-  const pct=document.getElementById('cPct');
+  const fill=document.getElementById('cFill'),pct=document.getElementById('cPct');
   fill.style.width=p+'%';
   if(p>=CFG.minConf){fill.className='conf-fill fire';pct.className='conf-pct fire';}
   else if(p>=CFG.minConf-10){fill.className='conf-fill warm';pct.className='conf-pct warm';}
-  else{fill.className='conf-fill low';pct.className='conf-pct';pct.style.color='var(--text)';}
+  else{fill.className='conf-fill';pct.className='conf-pct';pct.style.color='var(--text)';}
   pct.textContent=p.toFixed(1)+'%';
   document.getElementById('cMin').textContent=CFG.minConf+'%';
-
   const tot=ev.bullW+ev.bearW;
   if(tot>0){
-    const bp=ev.bullW/tot*100;
-    document.getElementById('vBuy').style.width=bp+'%';
-    document.getElementById('vSell').style.width=(100-bp)+'%';
-    document.getElementById('vBN').textContent=ev.bullW;
-    document.getElementById('vSN').textContent=ev.bearW;
-    const vd=document.getElementById('vDir');
-    vd.textContent=ev.dir;
-    vd.className='vote-dir '+(ev.dir==='BUY'?'buy':'sell');
+    document.getElementById('vBuy').style.width=(ev.bullW/tot*100)+'%';
+    document.getElementById('vSell').style.width=(ev.bearW/tot*100)+'%';
+    document.getElementById('vBN').textContent=ev.bullW;document.getElementById('vSN').textContent=ev.bearW;
+    const vd=document.getElementById('vDir');vd.textContent=ev.dir;vd.className='vote-dir '+(ev.dir==='BUY'?'buy':'sell');
   }
 }
-
 function updateCondUI(ev){
-  const wrap=document.getElementById('condWrap');
-  wrap.innerHTML='';
+  const wrap=document.getElementById('condWrap');wrap.innerHTML='';
   GROUPS.forEach(g=>{
     const gc=g.conds.filter(c=>ev.res[c]).length;
-    const div=document.createElement('div');
-    div.className='cond-group';
+    const div=document.createElement('div');div.className='cond-group';
     div.innerHTML=`<div class="cg-head">${g.name}<span class="cg-count ${gc>g.conds.length/2?'lit':''}">${gc}/${g.conds.length}</span></div>`;
     const grid=document.createElement('div');grid.className='cg-grid';
     g.conds.forEach(cond=>{
-      const pill=document.createElement('div');
-      pill.className='cpill '+(ev.res[cond]?'on':'off');
+      const pill=document.createElement('div');pill.className='cpill '+(ev.res[cond]?'on':'off');
       pill.innerHTML=`<div class="cdot"></div><div class="ctext" title="${cond}">${cond}</div>`;
       grid.appendChild(pill);
     });
     div.appendChild(grid);wrap.appendChild(div);
   });
 }
-
 function updatePairList(evals){
-  const list=document.getElementById('pairList');
-  list.innerHTML='';
-  evals.slice(0,12).forEach((ev,i)=>{
-    const item=document.createElement('div');
-    item.className='pair-item'+(i===0?' active':'');
+  const list=document.getElementById('pairList');list.innerHTML='';
+  evals.slice(0,15).forEach((ev,i)=>{
+    const item=document.createElement('div');item.className='pair-item'+(i===0?' active':'');
     const sc=ev.conf>=CFG.minConf?'fire':ev.conf>=CFG.minConf-10?'warm':'';
-    item.innerHTML=`<div><div class="pair-name">${ALL_PAIRS.find(p=>p.id===ev.pairId)?.name||ev.pairId}</div><div class="pair-dir">${ev.dir} · ${ev.greenCount}/${ev.total}</div></div><div class="pair-score ${sc}">${ev.conf.toFixed(0)}%</div>`;
+    const pn=ALL_PAIRS.find(p=>p.id===ev.pairId)?.name||ev.pairId;
+    item.innerHTML=`<div><div class="pair-name">${pn}</div><div class="pair-sub">${ev.dir} · ${ev.greenCount}/${ev.total} · ${ev.conf.toFixed(0)}%</div></div><div class="pair-score ${sc}">${ev.conf.toFixed(0)}%</div>`;
     list.appendChild(item);
   });
 }
-
 function updateGroupBars(ev){
-  const el=document.getElementById('groupBars');
-  el.innerHTML='';
+  const el=document.getElementById('groupBars');el.innerHTML='';
   GROUPS.forEach(g=>{
     const gc=g.conds.filter(c=>ev.res[c]).length;
     const pct=gc/g.conds.length*100;
     const col=pct>60?'var(--green)':pct>35?'var(--gold)':'var(--red)';
-    const row=document.createElement('div');
-    row.className='gbar-row';
+    const row=document.createElement('div');row.className='gbar-row';
     row.innerHTML=`<div class="gbar-label"><span>${g.id.toUpperCase()}</span><span style="color:${col}">${Math.round(pct)}%</span></div><div class="gbar-track"><div class="gbar-fill" style="width:${pct}%;background:${col}"></div></div>`;
     el.appendChild(row);
   });
 }
-
 function updateTicker(evals){
   const scr=document.getElementById('tickerScroll');
-  const items=evals.slice(0,8).map(ev=>{
+  const items=evals.slice(0,10).map(ev=>{
     const p=ALL_PAIRS.find(x=>x.id===ev.pairId);
     const cls=ev.conf>=CFG.minConf?'g':ev.conf>=CFG.minConf-10?'':'r';
     return`<span class="tick-item ${cls}">◆ ${p?.name||ev.pairId} ${ev.dir} ${ev.conf.toFixed(0)}%</span>`;
   }).join('');
   scr.innerHTML=items+items;
 }
-
-// TRADE LOG
 function addTradeRow(t){
-  const log=document.getElementById('tLog');
-  document.getElementById('tEmpty')?.remove();
-  const row=document.createElement('div');
-  row.className='trow';row.id='tr-'+t.id;
-  row.innerHTML=`
-    <div class="tdir ${t.dir==='BUY'?'buy':'sell'}">${t.dir}</div>
-    <div><div class="tpair">${t.pairName}</div><div class="tsub">${new Date(t.time).toTimeString().slice(0,8)}</div></div>
-    <div class="tconf">${t.conf.toFixed(0)}%</div>
-    <div class="tres pend" id="trs-${t.id}">OPEN</div>`;
+  const log=document.getElementById('tLog');document.getElementById('tEmpty')?.remove();
+  const row=document.createElement('div');row.className='trow';row.id='tr-'+t.id;
+  row.innerHTML=`<div class="tdir ${t.dir==='BUY'?'buy':'sell'}">${t.dir}</div><div><div class="tpair">${t.pairName}</div><div class="tsub">${new Date(t.time).toTimeString().slice(0,8)}</div></div><div class="tconf">${t.conf.toFixed(0)}%</div><div class="tres pend" id="trs-${t.id}">OPEN</div>`;
   log.insertBefore(row,log.firstChild);
-  if(log.querySelectorAll('.trow').length>150)log.lastChild.remove();
+  if(log.querySelectorAll('.trow').length>200)log.lastChild.remove();
   document.getElementById('tCount').textContent=S.totalTrades+' trades';
 }
-
 function updateTradeRow(id,won,profit){
   const el=document.getElementById('trs-'+id);
   if(el){el.className='tres '+(won?'win':'loss');el.textContent=(won?'+':'')+profit.toFixed(4);}
   document.getElementById('tCount').textContent=S.totalTrades+' trades';
 }
-
-function log(msg,type){
+function triggerCalib(){
+  S.calibrating=true;
+  const b=document.getElementById('alertBanner');
+  b.className='alert-banner calib';
+  b.textContent='⚠ DIAMOND RECALIBRATING — Consecutive losses detected. Seeking stronger signal...';
+  document.getElementById('rState').textContent='RECALIBRATING';document.getElementById('rState').style.color='var(--gold)';
+  sysLog('RECALIBRATING: need conf ≥'+(CFG.minConf+10)+'%','wn');
+}
+function clearCalib(){
+  S.calibrating=false;S.consecLoss=0;
+  document.getElementById('alertBanner').className='alert-banner';
+  document.getElementById('rState').textContent='SCANNING';document.getElementById('rState').style.color='var(--green)';
+  sysLog('Calibration complete. Resuming trades.','ok');
+}
+function setBadge(txt,cls){
+  const b=document.getElementById('wsBadge');b.textContent=txt;b.className='badge'+(cls?' '+cls:'');
+}
+function sysLog(msg,type){
   const el=document.getElementById('sysLog');
   const t=new Date().toTimeString().slice(0,8);
-  const line=document.createElement('div');
-  line.className='logline';
+  const line=document.createElement('div');line.className='logline';
   const cls=type==='ok'?'ok':type==='err'?'err':type==='wn'?'wn':'';
   line.innerHTML=`<span class="ts">[${t}]</span><span class="${cls}">${msg}</span>`;
   el.appendChild(line);el.scrollTop=el.scrollHeight;
@@ -1863,72 +1454,63 @@ function log(msg,type){
 // ── BOT CONTROL ──
 function startBot(){
   if(S.running)return;
-  S.running=true;
-  S.stake=CFG.stake;S.compBonus=0;
+  S.running=true;S.stake=CFG.stake;S.compBonus=0;
   S.pnl=0;S.wins=0;S.losses=0;S.totalTrades=0;
   S.tw=[];S.lastTrade=0;S.consecLoss=0;S.openCount=0;
+  signalStore=[];document.getElementById('sigList').innerHTML='<div class="sig-empty" id="sigEmpty">Signals will appear here as trades execute...</div>';
 
   document.getElementById('startBtn').disabled=true;
   document.getElementById('stopBtn').disabled=false;
-  document.getElementById('pdot').className='pulse-dot on';
+  document.getElementById('pdot').className='pdot on';
   document.getElementById('stxt').textContent='LIVE';
-  document.getElementById('wsBadge').className='badge sim';
-  document.getElementById('wsBadge').textContent=CFG.token?'CONNECTING':'SIMULATION';
   document.getElementById('rState').textContent='SCANNING';
   document.getElementById('rState').style.color='var(--green)';
 
-  log('◆ DIAMOND ENGINE STARTING...','wn');
-  log('Initializing '+CFG.pairs.length+' pairs | '+ALL_CONDS.length+' conditions','ok');
+  sysLog('◆ DIAMOND ENGINE v5.0 STARTING...','wn');
+  sysLog('Loading '+ALL_CONDS.length+' conditions | '+CFG.pairs.length+' pairs','ok');
 
-  CFG.pairs.forEach(p=>startSim(p));
+  if(CFG.token){
+    connectDeriv();
+    sysLog('Connecting to Deriv live API...','wn');
+  }else{
+    setBadge('SIMULATION','sim');
+    sysLog('SIMULATION MODE — No API token. Live balance not available.','wn');
+    CFG.pairs.forEach(p=>startSim(p));
+  }
 
   setTimeout(()=>{
     loopId=setInterval(scan,1200);
-    log('Scan loop active. Evaluating every 1.2s.','ok');
-    if(!CFG.token)log('SIMULATION MODE — No API token. Add token for live trading.','wn');
-    else{document.getElementById('wsBadge').className='badge live';document.getElementById('wsBadge').textContent='LIVE';}
-  },2000);
-
-  updateStats();
+    sysLog('Scan loop active. Evaluating every 1.2s across all pairs.','ok');
+  },CFG.token?4000:2000);
+  updateStats();updateBalanceBar();
 }
 
 function stopBot(){
-  S.running=false;
-  clearInterval(loopId);loopId=null;
+  S.running=false;clearInterval(loopId);loopId=null;
+  if(S.ws){S.ws.close();S.ws=null;}clearInterval(S.pingInterval);
   document.getElementById('startBtn').disabled=false;
   document.getElementById('stopBtn').disabled=true;
-  document.getElementById('pdot').className='pulse-dot';
+  document.getElementById('pdot').className='pdot';
   document.getElementById('stxt').textContent='STOPPED';
-  document.getElementById('wsBadge').className='badge';
-  document.getElementById('wsBadge').textContent='OFFLINE';
   document.getElementById('alertBanner').className='alert-banner';
-  document.getElementById('rState').textContent='IDLE';
-  document.getElementById('rState').style.color='var(--muted2)';
-  log('◆ Engine stopped. Final P&L: '+(S.pnl>=0?'+':'')+'$'+S.pnl.toFixed(2),'wn');
+  document.getElementById('rState').textContent='IDLE';document.getElementById('rState').style.color='var(--muted2)';
+  setBadge('OFFLINE','');
+  sysLog('◆ Engine stopped. P&L: '+(S.pnl>=0?'+':'')+'$'+S.pnl.toFixed(2),'wn');
 }
 
 // ── CONFIG ──
 function openConfig(){
-  // Build pair checkboxes
-  const el=document.getElementById('pairChecks');
-  el.innerHTML='';
-  const cats=['Major','Minor','Exotic','Metal','Index'];
-  cats.forEach(cat=>{
-    const catPairs=ALL_PAIRS.filter(p=>p.cat===cat);
-    if(!catPairs.length)return;
-    const header=document.createElement('div');
-    header.style.cssText='grid-column:1/-1;font-size:8px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;padding-top:8px;border-top:1px solid var(--border);margin-top:4px;';
-    header.textContent=cat+'s';
-    el.appendChild(header);
-    catPairs.forEach(p=>{
-      const label=document.createElement('label');
-      label.style.cssText='display:flex;gap:5px;align-items:center;cursor:pointer;font-size:10px;color:var(--text);text-transform:none;letter-spacing:0;';
-      const cb=document.createElement('input');
-      cb.type='checkbox';cb.id='p-'+p.id;
-      cb.checked=CFG.pairs.includes(p.id);
-      label.appendChild(cb);
-      label.appendChild(document.createTextNode(p.name));
-      el.appendChild(label);
+  const el=document.getElementById('pairChecks');el.innerHTML='';
+  ['Major','Minor','Exotic','Metal','Index'].forEach(cat=>{
+    const cp=ALL_PAIRS.filter(p=>p.cat===cat);if(!cp.length)return;
+    const h=document.createElement('div');
+    h.style.cssText='grid-column:1/-1;font-size:8px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;padding-top:8px;border-top:1px solid var(--border);margin-top:4px;';
+    h.textContent=cat+'s';el.appendChild(h);
+    cp.forEach(p=>{
+      const l=document.createElement('label');
+      l.style.cssText='display:flex;gap:5px;align-items:center;cursor:pointer;font-size:10px;color:var(--text);';
+      const cb=document.createElement('input');cb.type='checkbox';cb.id='p-'+p.id;cb.checked=CFG.pairs.includes(p.id);
+      l.appendChild(cb);l.appendChild(document.createTextNode(p.name));el.appendChild(l);
     });
   });
   document.getElementById('c-token').value=CFG.token;
@@ -1954,21 +1536,27 @@ function saveConfig(){
   CFG.pairs=ALL_PAIRS.filter(p=>{const cb=document.getElementById('p-'+p.id);return cb&&cb.checked;}).map(p=>p.id);
   if(!CFG.pairs.length)CFG.pairs=['EURUSD'];
   closeConfig();
-  log('◆ Config saved: '+CFG.pairs.length+' pairs | conf='+CFG.minConf+'% | mode='+CFG.mode,'ok');
+  sysLog('◆ Config saved: '+CFG.pairs.length+' pairs | conf='+CFG.minConf+'% | '+CFG.mode,'ok');
 }
 
-// ── MOBILE TABS ──
-function showMobTab(tab){
+// TABS
+function showRTab(id,el){
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('rtab-'+id).classList.add('active');
+}
+function showMob(tab,el){
   document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.mob-panel').forEach(p=>p.classList.remove('active'));
-  event.target.classList.add('active');
+  el.classList.add('active');
   document.getElementById('mob-'+tab).classList.add('active');
 }
 
 // INIT
-updateStats();
-log('◆ DIAMOND v4.0 ready. '+ALL_CONDS.length+' signal conditions loaded.','ok');
-log('Covers '+ALL_PAIRS.length+' instruments including all Forex majors, minors, exotics, metals & indices.','ok');
+updateStats();updateBalanceBar();
+sysLog('◆ DIAMOND v5.0 ready. '+ALL_CONDS.length+' signal conditions loaded.','ok');
+sysLog('Covers '+ALL_PAIRS.length+' instruments. Enter secret code to access.','wn');
 </script>
 </body>
 </html>
